@@ -14,6 +14,13 @@ class SupportState(TypedDict, total=False):
     user_id: str
     message: str
     language: str  # "zh" | "en"
+    thread_id: str
+    # storefront page context, validated server-side by the supervisor
+    # (product is public; order ownership is checked; frontend prices /
+    # statuses are never trusted).  ``context`` holds the sanitised result.
+    page_context: dict[str, Any]
+    context: dict[str, Any]
+    context_used: list[str]
     # supervisor output
     intent: str  # product | order | logistics | aftersales | human | unknown
     slots: dict[str, Any]

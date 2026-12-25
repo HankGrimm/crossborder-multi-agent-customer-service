@@ -65,27 +65,114 @@ class SupportService:
 
     def __init__(self, db_path: str | None = None):
         self.db = BusinessDB(db_path)
+        from .store import StoreService
+
+        self.store = StoreService(self.db)  # same DB as the agent tools
         self.retriever = HybridRetriever()
         self.sessions: dict[str, dict] = {}
         self.graph = self._build_graph()
 
+    # -- page context ------------------------------------------------------
+    def _validate_context(self, state: SupportState) -> tuple[dict, list[str]]:
+        """Validate storefront page_context server-side.
+
+        Product data is public; an order id from the page is only used when
+        it belongs to the current user (otherwise marked denied and never
+        leaked); cart contents are re-priced from the DB, frontend prices
+        and statuses are ignored.
+        """
+        raw = state.get("page_context") or {}
+        if not isinstance(raw, dict):
+            raw = {}
+        ctx: dict = {
+            "page_type": str(raw.get("page_type") or "")[:32],
+            "locale": raw.get("locale") if raw.get("locale") in ("zh", "en") else None,
+            "currency": raw.get("currency")
+            if raw.get("currency") in ("USD", "CNY", "EUR") else "USD",
+            "country": str(raw.get("country") or "")[:8],
+        }
+        used: list[str] = []
+        product_id = raw.get("product_id")
+        if product_id:
+            product = self.db.get_product(str(product_id))
+            if product and product.get("active", 1):
+                variants = self.db.get_variants(product["sku"])
+                variant = next(
+                    (v for v in variants
+                     if v["variant_id"] == raw.get("variant_id")), None)
+                ctx["product"] = {**product, "variants": variants,
+                                  "variant": variant,
+                                  "stock": sum(v["stock"] for v in variants)}
+                used.append(f"context:product:{product['sku']}")
+        order_id = raw.get("order_id")
+        if order_id:
+            check = self.db.get_order(str(order_id), state.get("user_id", ""))
+            if check["ok"]:
+                ctx["order"] = check["order"]
+                used.append(f"context:order:{order_id}")
+            else:
+                ctx["order_denied"] = str(order_id)
+                used.append("context:order:denied")
+        cart = raw.get("cart") or {}
+        variant_ids = []
+        if isinstance(cart, dict):
+            variant_ids = cart.get("variant_ids") or cart.get("items") or []
+        if isinstance(variant_ids, list) and variant_ids:
+            lines, subtotal = [], 0.0
+            for entry in variant_ids[:20]:
+                vid = entry.get("variant_id") if isinstance(entry, dict) else entry
+                qty = int(entry.get("qty", 1)) if isinstance(entry, dict) else 1
+                variant = self.db.get_variant(str(vid)) if vid else None
+                if variant:
+                    unit = round(variant["base_price_usd"]
+                                 + (variant["price_delta_usd"] or 0), 2)
+                    subtotal += unit * max(qty, 0)
+                    lines.append({"variant_id": vid, "qty": qty,
+                                  "unit_price_usd": unit})
+            if lines:
+                ctx["cart"] = {"lines": lines,
+                               "subtotal_usd": round(subtotal, 2),
+                               "count": sum(l["qty"] for l in lines)}
+                used.append("context:cart")
+        if ctx["page_type"] in ("cart", "checkout") and "cart" not in ctx:
+            used.append(f"context:{ctx['page_type']}")
+        return ctx, used
+
     # -- nodes -----------------------------------------------------------
     def _supervisor(self, state: SupportState) -> dict:
         message = state.get("message", "")
-        lang = detect_language(message)
+        ctx, context_used = self._validate_context(state)
+        lang = ctx.get("locale") or detect_language(message)
         intent, conf, _scores = classify_intent(message)
         slots = dict(state.get("slots") or {})
         slots.update(extract_slots(message))
+        # order page context fills the order slot (ownership already checked)
+        if ctx.get("order") and not slots.get("order_id"):
+            slots["order_id"] = ctx["order"]["order_id"]
+        if ctx.get("order_denied") and not slots.get("order_id") and \
+                intent in ("order", "logistics", "aftersales"):
+            # routed to the specialist tool, which denies without leaking
+            slots["order_id"] = ctx["order_denied"]
+        # cart / checkout questions about fees & coupons go to product agent
+        lowered = message.lower()
+        if ctx["page_type"] in ("cart", "checkout") and any(
+                w in lowered for w in ("运费", "免邮", "包邮", "优惠券",
+                                       "优惠码", "shipping fee",
+                                       "free shipping", "coupon",
+                                       "promo code", "多久到", "delivery")):
+            intent, conf = "product", max(conf, 0.8)
         # a bare order id in reply to a clarification keeps previous intent
         if intent == "unknown" and slots.get("order_id") and state.get("intent"):
             intent = state["intent"]
             conf = 0.6
         retry = int(state.get("retry_count") or 0)
-        trace = list(state.get("trace") or []) + [f"supervisor:{intent}"]
+        trace = list(state.get("trace") or []) + context_used \
+            + [f"supervisor:{intent}"]
         return {
             "language": lang, "intent": intent, "slots": slots,
             "confidence": conf, "retry_count": retry, "trace": trace,
             "citations": [], "pending_action": {}, "ticket_id": "",
+            "context": ctx, "context_used": context_used,
         }
 
     _INFO_MARKERS = [
@@ -100,6 +187,23 @@ class SupportService:
         return any(m in lowered for m in cls._INFO_MARKERS)
 
     @classmethod
+    def _is_write(cls, state: SupportState) -> bool:
+        """Write request, including order-page context ("请帮我退货" on an
+        order page needs no typed order id; policy questions stay reads)."""
+        message = state.get("message", "")
+        if is_write_request(message, "aftersales"):
+            return True
+        ctx = state.get("context") or {}
+        if not (ctx.get("order") or ctx.get("order_denied")):
+            return False
+        lowered = message.lower()
+        if any(w in lowered for w in ("政策", "多久", "几天", "规则",
+                                      "policy", "how long", "how many")):
+            return False
+        return any(w in lowered for w in
+                   ("退款", "退货", "换货", "refund", "return", "exchange"))
+
+    @classmethod
     def _route(cls, state: SupportState) -> str:
         intent = state.get("intent", "unknown")
         slots = state.get("slots") or {}
@@ -112,7 +216,7 @@ class SupportService:
             if cls._is_info_question(state.get("message", "")):
                 return intent
             return "clarify" if retry < MAX_CLARIFY_RETRIES else "escalate"
-        if intent == "aftersales" and is_write_request(state.get("message", ""), intent) \
+        if intent == "aftersales" and cls._is_write(state) \
                 and not slots.get("order_id"):
             return "clarify" if retry < MAX_CLARIFY_RETRIES else "escalate"
         if intent in ("product", "order", "logistics", "aftersales"):
@@ -136,6 +240,10 @@ class SupportService:
             }
         top = results[0]
         answer = f"{top['content']} [{top['id']}]"
+        if agent != "product":
+            prefix = self._context_product_info(state)
+            if prefix:
+                answer = prefix + " " + answer
         return {
             "agent": agent, "status": "completed", "confidence": conf,
             "citations": citations,
@@ -143,18 +251,78 @@ class SupportService:
             "trace": list(state.get("trace") or []) + [f"{agent}:rag"],
         }
 
+    def _context_product_info(self, state: SupportState) -> str:
+        """Product-page facts (server data) prepended to policy answers."""
+        ctx = state.get("context") or {}
+        p = ctx.get("product")
+        if not p:
+            return ""
+        lang = state.get("language", "en")
+        variant = p.get("variant")
+        price = p["price_usd"] + ((variant or {}).get("price_delta_usd") or 0)
+        if lang == "zh":
+            label = f"（{(variant or {}).get('label_zh')}）" if variant else ""
+            return (f"您正在看的 {p['name_zh']}{label}（{p['sku']}）售价 "
+                    f"${price:.2f}，库存 {p['stock']} 件；"
+                    f"{p.get('specs_zh') or p['description']}。"
+                    f"标准配送 7-12 个工作日，满 $100 免运费，签收后 30 天内可退货。")
+        label = f" ({(variant or {}).get('label_en')})" if variant else ""
+        return (f"The {p['name_en']}{label} ({p['sku']}) you are viewing is "
+                f"${price:.2f} with {p['stock']} in stock; "
+                f"{p.get('specs_en') or p['description']}. Standard delivery "
+                f"takes 7-12 business days, free over $100, with 30-day returns.")
+
+    def _context_cart_info(self, state: SupportState) -> str:
+        ctx = state.get("context") or {}
+        cart = ctx.get("cart")
+        lang = state.get("language", "en")
+        if not cart:
+            if lang == "zh":
+                return ("标准配送运费 $6.99，订单满 $100 免运费；优惠券 "
+                        "WELCOME10 满 $50 享 9 折、FREESHIP 满 $50 免运费，"
+                        "结账时输入即可。")
+            return ("Standard shipping is $6.99 and free on orders over $100. "
+                    "Coupons: WELCOME10 (10% off over $50) and FREESHIP "
+                    "(free shipping over $50), applied at checkout.")
+        subtotal = cart["subtotal_usd"]
+        remaining = max(0.0, 100.0 - subtotal)
+        if lang == "zh":
+            ship = "已达到满 $100 免运费" if remaining == 0 else \
+                f"还差 ${remaining:.2f} 满 $100 免运费（标准配送运费 $6.99）"
+            return (f"您购物车里有 {cart['count']} 件商品，小计 ${subtotal:.2f}，"
+                    f"{ship}。优惠券 WELCOME10 满 $50 享 9 折、FREESHIP 满 "
+                    f"$50 免运费；标准配送 7-12 个工作日。")
+        ship = "qualifies for free standard shipping" if remaining == 0 else \
+            f"is ${remaining:.2f} away from free shipping over $100 " \
+            f"(standard shipping $6.99)"
+        return (f"Your cart has {cart['count']} item(s), subtotal "
+                f"${subtotal:.2f}, and {ship}. Coupons: WELCOME10 (10% off "
+                f"over $50), FREESHIP (free shipping over $50). Standard "
+                f"delivery takes 7-12 business days.")
+
     def _product(self, state: SupportState) -> dict:
         lang = state.get("language", "en")
         message = state.get("message", "")
+        ctx = state.get("context") or {}
+        if ctx.get("page_type") in ("cart", "checkout"):
+            base = self._rag_answer(state, "product")
+            base["answer"] = maybe_polish(
+                self._context_cart_info(state) + " " + base["answer"], lang)
+            base["status"] = "completed"
+            base["trace"] = list(state.get("trace") or []) + ["product:cart_context"]
+            return base
         # try catalogue match on distinctive tokens first
         hits = []
         for p in self.db.list_products():
             names = (p["name_zh"] + " " + p["name_en"]).lower()
             if any(tok in message.lower() for tok in
-                   ["耳机", "earbuds", "充电器", "charger", "手表", "watch",
-                    "音箱", "speaker", "键盘", "keyboard", "鼠标", "mouse"]
+                   ["除臭", "浓缩液", "喷雾", "猫砂", "补充装", "量杯盖",
+                    "odor", "concentrate", "spray", "litter", "refill",
+                    "耳机", "earbuds", "charger", "watch", "keyboard"]
                    if tok in names):
                 hits.append(p)
+        if not hits and ctx.get("product"):
+            hits = [ctx["product"]]
         base = self._rag_answer(state, "product")
         if hits:
             p = hits[0]
@@ -216,8 +384,20 @@ class SupportService:
     def _aftersales(self, state: SupportState) -> dict:
         lang = state.get("language", "en")
         message = state.get("message", "")
-        if is_write_request(message, "aftersales"):
+        if self._is_write(state):
             oid = (state.get("slots") or {}).get("order_id", "")
+            if oid:  # ownership check before asking for approval
+                check = self.db.get_order(oid, state.get("user_id", ""))
+                if not check["ok"]:
+                    key = "denied" if check["error"] == "ownership_mismatch" \
+                        else "not_found"
+                    return {"agent": "aftersales",
+                            "status": "denied" if key == "denied"
+                            else "clarification",
+                            "answer": _t(lang, key, oid=oid),
+                            "tool_result": check,
+                            "trace": list(state.get("trace") or [])
+                            + ["aftersales:denied"]}
             ticket_type = "refund" if ("退款" in message or "refund" in message.lower()) else \
                 "return" if ("退货" in message or "return" in message.lower()) else "aftersales"
             pending = {
@@ -284,10 +464,15 @@ class SupportService:
 
     def _escalate(self, state: SupportState) -> dict:
         lang = state.get("language", "en")
+        summary = (f"intent={state.get('intent')} slots={state.get('slots')} "
+                   f"message={state.get('message', '')[:200]}")
+        handoff = self.db.create_handoff(
+            state.get("thread_id", ""), state.get("user_id", ""),
+            state.get("intent", ""), summary)
         return {
             "agent": "human_review", "status": "escalated",
             "answer": _t(lang, "escalate"),
-            "tool_result": {"handoff_summary": {
+            "tool_result": {"handoff": handoff, "handoff_summary": {
                 "intent": state.get("intent"), "slots": state.get("slots"),
                 "last_message": state.get("message")}},
             "trace": list(state.get("trace") or []) + ["escalate"],
@@ -333,10 +518,12 @@ class SupportService:
         return g.compile(checkpointer=MemorySaver())
 
     # -- public API --------------------------------------------------------
-    def chat(self, message: str, user_id: str, thread_id: str) -> dict:
+    def chat(self, message: str, user_id: str, thread_id: str,
+             page_context: dict | None = None) -> dict:
         config = {"configurable": {"thread_id": thread_id}}
         result = self.graph.invoke(
-            {"message": message, "user_id": user_id}, config)
+            {"message": message, "user_id": user_id, "thread_id": thread_id,
+             "page_context": page_context or {}}, config)
         return self._present(thread_id, result)
 
     def resume(self, thread_id: str, approved: bool) -> dict:
@@ -367,6 +554,7 @@ class SupportService:
             "ticket_id": result.get("ticket_id", ""),
             "pending_action": pending,
             "trace": result.get("trace", []),
+            "context_used": result.get("context_used", []),
         }
         self.sessions[thread_id] = {
             "thread_id": thread_id, "intent": out["intent"],

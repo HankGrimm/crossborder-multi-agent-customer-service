@@ -27,6 +27,8 @@ INTENT_KEYWORDS: dict[str, dict[str, int]] = {
         "配送": 3, "时效": 2,
         "到哪": 2, "派送": 2, "签收": 2, "运输": 2,
         "tracking": 3, "track": 2, "shipment": 3, "parcel": 2,
+        "track my order": 4, "track this order": 4, "where is my order": 4,
+        "查物流": 3, "我的包裹": 3,
         "customs": 3, "delivery status": 3, "where is my package": 3,
         "carrier": 2, "delivery": 2, "shipping": 2, "package": 1,
     },
@@ -39,9 +41,13 @@ INTENT_KEYWORDS: dict[str, dict[str, int]] = {
     "product": {
         "商品": 2, "产品": 2, "价格": 2, "多少钱": 2, "规格": 2, "库存": 2,
         "推荐": 2, "耳机": 2, "充电器": 2, "手表": 2, "音箱": 2, "键盘": 2,
+        "除臭": 3, "浓缩液": 3, "喷雾瓶": 3, "猫砂": 2, "宠物": 2, "稀释": 3, "细雾": 2, "补充装": 2,
         "防水": 1, "续航": 1, "颜色": 1, "尺寸": 1,
+        "运费": 2, "免邮": 2, "优惠券": 2, "优惠码": 2, "包邮": 2,
         "price": 2, "product": 2, "stock": 2, "recommend": 2,
+        "shipping fee": 2, "free shipping": 2, "coupon": 2, "promo code": 2,
         "earbuds": 2, "charger": 2, "watch": 2, "speaker": 2,
+        "odor": 3, "concentrate": 3, "spray bottle": 3, "litter": 2, "dilution": 3, "dilute": 3, "refill": 2, "pet": 1,
         "keyboard": 2, "waterproof": 1, "battery life": 1, "color": 1,
     },
 }

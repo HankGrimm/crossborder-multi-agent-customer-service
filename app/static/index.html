@@ -1,121 +1,1707 @@
 <!DOCTYPE html>
+<!--
+  NOVA storefront SPA (vanilla HTML/CSS/JS, no CDN).
+  Visual design adapted from thefrontkit/nextjs-ecommerce-starter (MIT,
+  Copyright (c) 2026 thefrontkit): warm off-white background, burnt-orange
+  primary, 1rem radius, uppercase eyebrow labels, max-w-7xl layout, hero
+  overlay composition, product-card / cart-drawer patterns.  See NOTICE.md.
+  All storefront logic and the embedded LangGraph assistant are original.
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>跨境电商多智能体客服 · Cross-border Support</title>
+<title>KUBAY'S · PET ODOR RESET 宠物除臭护理 | 跨境电商多智能体客服</title>
+<meta name="description" content="KUBAY'S Air Science Laboratory — PET ODOR RESET concentrate DTC store with an embedded LangGraph multi-agent customer service assistant.">
 <style>
-  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-         margin: 0; background: #f4f6f8; color: #1c2733; }
-  header { background: #14532d; color: #fff; padding: 14px 20px; display: flex;
-           justify-content: space-between; align-items: center; }
-  header h1 { font-size: 17px; margin: 0; }
-  header button { background: transparent; color: #fff; border: 1px solid #ffffff88;
-                  border-radius: 6px; padding: 4px 12px; cursor: pointer; }
-  #chat { max-width: 820px; margin: 16px auto; padding: 0 14px 110px; }
-  .msg { margin: 10px 0; padding: 10px 14px; border-radius: 12px; max-width: 82%;
-         line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-  .user { background: #14532d; color: #fff; margin-left: auto; }
-  .bot { background: #fff; border: 1px solid #dde3e8; }
-  .meta { font-size: 12px; color: #6b7a88; margin-top: 6px; }
-  .approve button { margin: 8px 8px 0 0; padding: 6px 16px; border-radius: 8px;
-                    border: 0; cursor: pointer; }
-  .approve .yes { background: #14532d; color: #fff; }
-  .approve .no { background: #e5e9ec; }
-  form { position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-         border-top: 1px solid #dde3e8; padding: 12px; display: flex; gap: 10px;
-         justify-content: center; }
-  form input[type=text] { flex: 1; max-width: 640px; padding: 10px 14px;
-         border: 1px solid #c8d2da; border-radius: 10px; font-size: 15px; }
-  form button { padding: 10px 22px; border: 0; border-radius: 10px;
-         background: #14532d; color: #fff; cursor: pointer; font-size: 15px; }
-  .hint { max-width: 820px; margin: 12px auto 0; padding: 0 14px; color: #6b7a88; font-size: 13px; }
+:root{
+  --bg:#fff6e9; --surface:#fffdf7; --ink:#14231a; --ink-2:#33473a;
+  --muted:#7d8a7c; --line:#e7dcc4; --accent:#14532d; --accent-2:#1d6b3c;
+  --accent-soft:#e8f3e4; --dark:#0e2417; --gold:#c9a24b; --cream:#fff6e9;
+  --success:#15803d; --danger:#b91c1c; --radius:16px;
+  --shadow:0 18px 45px -18px rgba(20,60,35,.30);
+  --shadow-sm:0 6px 20px -8px rgba(20,60,35,.22);
+  --font:"Figtree","Bricolage Grotesque",-apple-system,"Segoe UI",
+    "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+svg{display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 26px;border-radius:999px;font-weight:600;font-size:14px;
+  transition:.2s;border:1px solid transparent;white-space:nowrap}
+.btn-dark{background:var(--dark);color:var(--cream);box-shadow:4px 4px 0 rgba(20,35,26,.9)}
+.btn-dark:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(20,35,26,.9)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:4px 4px 0 rgba(20,35,26,.9)}
+.btn-accent:hover{background:var(--accent-2);transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(20,35,26,.9)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(20,35,26,.9)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-light{background:#fff;color:var(--ink)}.btn-light:hover{background:#f3ead9}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+  border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fff;transition:.15s}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.badge{position:absolute;top:12px;left:12px;z-index:2;padding:4px 10px;
+  border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;background:var(--ink);color:#fff}
+.badge.new{background:var(--accent)} .badge.limited{background:#7c2d12}
+.badge.sale{background:var(--danger)}
+.price{font-weight:700;font-size:17px}
+.compare{color:var(--muted);text-decoration:line-through;font-size:14px;margin-left:6px}
+.stars{color:#f59e0b;font-size:13px;letter-spacing:1px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;
+  border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.announce{background:var(--dark);color:#f5ead9;text-align:center;
+  font-size:12.5px;letter-spacing:.06em;padding:9px 16px}
+.announce b{color:#e9c979}
+header.nav{position:sticky;top:12px;z-index:60;margin:0 auto;max-width:1320px;
+  padding:0 14px;background:transparent}
+header.nav .wrap{background:rgba(255,246,233,.92);backdrop-filter:blur(14px);
+  border:1.5px solid var(--ink);border-radius:999px;padding:0 22px;
+  box-shadow:5px 5px 0 rgba(20,35,26,.9)}
+.nav-in{display:flex;align-items:center;gap:26px;height:66px}
+.logo{font-size:26px;font-weight:900;letter-spacing:.14em}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:22px;font-size:14px;font-weight:600}
+.nav-links a{opacity:.75;transition:.15s}.nav-links a:hover{opacity:1;color:var(--accent)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{position:relative;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;transition:.15s;font-size:18px}
+.icon-btn:hover{background:var(--accent-soft)}
+.cart-count{position:absolute;top:1px;right:0;background:var(--accent);
+  color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;
+  border-radius:999px;display:grid;place-items:center;padding:0 4px}
+.select-mini{border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:7px 10px;font-size:13px;font-weight:600;outline:none}
+.searchbar{display:none;padding:0 0 16px}
+.searchbar.open{display:block}
+.searchbar input{width:100%;padding:13px 18px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;outline:none;font-size:15px}
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(77,154,106,.38),transparent 60%),
+  radial-gradient(700px 420px at 8% 115%,rgba(201,162,75,.35),transparent 60%),
+  linear-gradient(160deg,#fff6e9 0%,#f3e8cd 58%,#e4efdb 100%);color:var(--ink)}
+.hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;
+  align-items:center;padding:72px 0 64px}
+.hero h1{font-size:clamp(42px,6vw,76px);font-weight:900;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.sub{color:var(--ink-2);font-size:17px;max-width:520px;margin:18px 0 28px}
+.hero .eyebrow{color:var(--accent)}
+.hero-stats{display:flex;gap:34px;margin-top:38px}
+.hero-stats b{font-size:22px;display:block}
+.hero-stats span{font-size:12px;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase}
+.hero-art{position:relative;min-height:350px}
+.hero-card{position:absolute;border-radius:24px;padding:16px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+.hero-card .art{border-radius:16px;overflow:hidden}
+.hero-card .cap{display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;font-size:13px;gap:14px}
+.hero-card .cap b{font-size:15px}
+/* scroll-driven press-and-spray scene (sticky) */
+.spray-scene{position:relative;height:260vh;background:
+  radial-gradient(800px 460px at 78% 30%,rgba(77,154,106,.34),transparent 62%),
+  linear-gradient(160deg,#101a12,#1d2b1a 58%,#2c2413);color:#fff}
+.spray-sticky{position:sticky;top:0;height:100vh;display:grid;
+  grid-template-columns:1fr 1fr;gap:30px;align-items:center;
+  max-width:1280px;margin:0 auto;padding:0 20px;overflow:hidden}
+.spray-sticky .bottle-wrap{display:grid;place-items:center}
+.spray-sticky svg{width:min(520px,88vw);height:auto}
+.spray-sticky .press-head{transition:transform .08s linear}
+.spray-sticky .mist-p{fill:#dff3e4;opacity:0;transform-box:fill-box;
+  transform-origin:center}
+.spray-lines{display:flex;flex-direction:column;gap:34px}
+.spray-line{transition:.35s}
+.spray-line .eyebrow{color:#a7d7b5}
+.spray-line h2{font-size:clamp(30px,4.4vw,52px);font-weight:900;margin:8px 0}
+.spray-line p{color:rgba(255,255,255,.72);font-size:16.5px;max-width:460px}
+@media(max-width:760px){.spray-sticky{grid-template-columns:1fr;
+  align-content:center;gap:8px}.spray-sticky svg{width:min(330px,80vw)}
+  .spray-lines{gap:18px}.spray-line p{font-size:14.5px}}
+section.block{padding:58px 0 8px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:26px;gap:16px}
+.sec-head h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-top:6px}
+.sec-link{font-size:12px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sec-link:hover{color:var(--accent)}
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.cat-card{position:relative;border-radius:var(--radius);padding:22px 18px;
+  min-height:136px;color:#fff;overflow:hidden;transition:.25s;cursor:pointer;text-align:left;width:100%}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.cat-card h3{font-size:19px;margin-top:24px}
+.cat-card p{font-size:12.5px;opacity:.85}
+.cat-card .cat-ico{font-size:26px}
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.prod-card{background:var(--surface);border-radius:22px;border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;transition:.25s;position:relative;display:flex;flex-direction:column}
+.prod-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:transparent}
+.prod-art{aspect-ratio:3/3.4;overflow:hidden;position:relative;cursor:pointer}
+.prod-art svg{width:100%;height:100%;transition:.4s}
+.prod-card:hover .prod-art svg{transform:scale(1.06)}
+.prod-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:5px;flex:1}
+.prod-body h3{font-size:16px;cursor:pointer}
+.prod-body h3:hover{color:var(--accent)}
+.prod-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+.add-btn{width:38px;height:38px;border-radius:50%;background:var(--ink);
+  color:#fff;font-size:19px;display:grid;place-items:center;transition:.2s}
+.add-btn:hover{background:var(--accent);transform:scale(1.08)}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:54px 0}
+.trust-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;gap:14px;align-items:flex-start}
+.trust-item .t-ico{font-size:26px}
+.trust-item b{display:block;margin-bottom:3px}
+.trust-item p{font-size:13px;color:var(--muted)}
+.promo{border-radius:26px;padding:52px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(600px 300px at 90% 0%,rgba(201,162,75,.45),transparent 60%),
+  linear-gradient(120deg,#0e2417,#1d4630)}
+.promo h2{font-size:clamp(28px,4vw,42px);max-width:560px}
+.promo p{color:rgba(255,255,255,.72);margin:14px 0 26px;max-width:520px}
+footer{background:var(--dark);color:#cfe0cd;margin-top:70px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding:56px 0 40px}
+footer h4{color:#fff;font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px}
+footer li{list-style:none;margin-bottom:10px;font-size:14px}
+footer a:hover{color:#e9c979}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding:20px 0;
+  font-size:12.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.shop-layout{display:grid;grid-template-columns:230px 1fr;gap:30px;padding:36px 0 20px}
+.filters h4{font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin:22px 0 12px}
+.filters h4:first-child{margin-top:4px}
+.filter-item{display:flex;justify-content:space-between;width:100%;text-align:left;
+  padding:9px 12px;border-radius:10px;font-size:14px;font-weight:550}
+.filter-item:hover{background:#fff}
+.filter-item.on{background:var(--ink);color:#fff}
+.shop-bar{display:flex;align-items:center;justify-content:space-between;
+  gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.detail{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;padding:40px 0 10px}
+.detail-art{border-radius:26px;overflow:hidden;position:sticky;top:110px;aspect-ratio:1/1.08;
+  border:1px solid var(--line)}
+.detail-art svg{width:100%;height:100%}
+.variant-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);
+  border-radius:999px;background:#fff;overflow:hidden}
+.qty button{width:38px;height:42px;font-size:17px}
+.qty span{min-width:34px;text-align:center;font-weight:700}
+.spec-list{margin:18px 0;border-top:1px solid var(--line)}
+.spec-list div{display:flex;justify-content:space-between;gap:20px;padding:11px 2px;
+  border-bottom:1px solid var(--line);font-size:14px}
+.spec-list span:first-child{color:var(--muted);flex:none}
+.scrim{position:fixed;inset:0;background:rgba(14,36,23,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:.25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(420px,92vw);
+  background:var(--surface);z-index:90;border-radius:26px 0 0 26px;transform:translateX(105%);transition:.32s cubic-bezier(.32,.72,.24,1);
+  display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;
+  padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer-items{flex:1;overflow-y:auto;padding:16px 22px}
+.drawer-foot{border-top:1px solid var(--line);padding:20px 22px;background:var(--bg)}
+.cart-line{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-line .thumb{width:72px;height:72px;border-radius:14px;overflow:hidden;flex:none}
+.cart-line .thumb svg{width:100%;height:100%}
+.progress{height:8px;border-radius:99px;background:#eee2d0;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));
+  border-radius:99px;transition:.4s}
+.steps{display:flex;gap:10px;margin:26px 0}
+.step{flex:1;padding:13px 16px;border-radius:14px;border:1px solid var(--line);
+  background:#fff;font-weight:650;font-size:14px;color:var(--muted)}
+.step.on{border-color:var(--ink);color:var(--ink)}
+.step.done{background:var(--ink);color:#fff;border-color:var(--ink)}
+.checkout-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;
+  align-items:start;padding-bottom:30px}
+.sum-line{display:flex;justify-content:space-between;padding:8px 0;font-size:14.5px}
+.sum-total{border-top:1px solid var(--line);margin-top:10px;padding-top:14px;
+  font-size:18px;font-weight:800}
+.radio-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:14px;padding:15px 16px;margin-bottom:11px;cursor:pointer;background:#fff;transition:.15s;width:100%;text-align:left}
+.radio-card:hover{border-color:var(--muted)}
+.radio-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.order-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;margin-bottom:14px;transition:.2s;cursor:pointer}
+.order-card:hover{box-shadow:var(--shadow-sm);transform:translateY(-2px)}
+.status-pill{display:inline-block;padding:4px 12px;border-radius:999px;
+  font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.status-pill.ok{background:#dcfce7;color:var(--success)}
+.status-pill.warn{background:#fef3c7;color:#92400e}
+.status-pill.bad{background:#fee2e2;color:var(--danger)}
+.timeline{position:relative;margin:10px 0 4px 8px;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;
+  width:2px;background:var(--line)}
+.tl-item{position:relative;padding:9px 0}
+.tl-item:before{content:"";position:absolute;left:-26px;top:15px;width:14px;height:14px;
+  border-radius:50%;background:#fff;border:3px solid var(--line)}
+.tl-item.latest:before{border-color:var(--accent);background:var(--accent)}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);padding:10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.empty{text-align:center;padding:64px 20px;color:var(--muted)}
+.empty .big{font-size:52px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);
+  background:var(--ink);color:#fff;padding:13px 24px;border-radius:999px;
+  font-size:14px;font-weight:600;z-index:200;transition:.35s;box-shadow:var(--shadow);
+  max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.ai-fab{position:fixed;right:22px;bottom:22px;z-index:120;display:flex;
+  align-items:center;gap:9px;background:var(--ink);color:#fff;
+  padding:14px 20px;border-radius:999px;font-weight:700;font-size:14.5px;
+  box-shadow:var(--shadow);transition:.2s}
+.ai-fab:hover{background:var(--accent);transform:translateY(-2px)}
+.ai-fab .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.ai-panel{position:fixed;right:22px;bottom:88px;z-index:120;width:min(400px,calc(100vw - 28px));
+  height:min(600px,calc(100dvh - 120px));background:#fff;border-radius:24px;
+  box-shadow:0 30px 70px -20px rgba(40,20,5,.45);display:flex;flex-direction:column;
+  overflow:hidden;opacity:0;pointer-events:none;transform:translateY(16px) scale(.98);
+  transition:.28s cubic-bezier(.32,.72,.24,1);border:1px solid var(--line)}
+.ai-panel.open{opacity:1;pointer-events:auto;transform:none}
+.ai-head{background:linear-gradient(120deg,var(--dark),#1d4630);color:#fff;
+  padding:18px 20px;display:flex;gap:12px;align-items:center}
+.ai-avatar{width:42px;height:42px;border-radius:14px;flex:none;display:grid;
+  place-items:center;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--gold))}
+.ai-head b{font-size:15.5px;display:block}
+.ai-head span{font-size:12px;color:rgba(255,255,255,.65)}
+.ai-ctx{padding:9px 20px;background:var(--accent-soft);font-size:12px;
+  color:var(--accent);display:none;gap:6px;align-items:center}
+.ai-ctx.show{display:flex}
+.ai-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px;background:#fdfaf5}
+.msg{max-width:86%;padding:11px 15px;border-radius:18px;font-size:14px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{background:var(--ink);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.msg .cite{display:block;margin-top:7px;font-size:11.5px;color:var(--muted)}
+.msg .trace{display:block;margin-top:5px;font-size:11px;color:#b8a88f;font-family:ui-monospace,monospace}
+.ai-suggest{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px;background:#fdfaf5}
+.ai-suggest button{font-size:12.5px;padding:7px 13px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;transition:.15s}
+.ai-suggest button:hover{border-color:var(--accent);color:var(--accent)}
+.ai-approve{display:none;gap:10px;padding:0 18px 14px;background:#fdfaf5}
+.ai-approve.show{display:flex}
+.ai-input{display:flex;gap:9px;padding:14px 16px;border-top:1px solid var(--line);background:#fff}
+.ai-input input{flex:1;border:1px solid var(--line);border-radius:999px;
+  padding:11px 16px;outline:none;min-width:0}
+.ai-input input:focus{border-color:var(--accent)}
+.ai-send{width:44px;height:44px;border-radius:50%;background:var(--accent);
+  color:#fff;font-size:17px;flex:none}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);
+  animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.page-head{padding:42px 0 6px}
+.page-head h1{font-size:clamp(30px,4vw,44px);font-weight:850;margin-top:6px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.stat b{font-size:30px;display:block}
+.stat span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.marquee{overflow:hidden;background:var(--dark);color:var(--cream);
+  padding:16px 0;transform:rotate(-1.2deg) scale(1.02);margin:44px 0 6px}
+.marquee-track{display:flex;gap:44px;white-space:nowrap;width:max-content;
+  animation:marquee 26s linear infinite;font-weight:900;letter-spacing:.14em;
+  text-transform:uppercase;font-size:17px}
+.marquee-track span b{color:var(--gold)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.efficacy{background:var(--dark);border-radius:34px;padding:52px;color:#fff;margin-top:54px}
+.efficacy h2{font-size:clamp(30px,4.4vw,52px);font-weight:900;text-transform:uppercase}
+.eff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.eff-card{background:rgba(255,246,233,.07);border:1px solid rgba(255,246,233,.18);
+  border-radius:22px;padding:26px 22px;transition:.3s}
+.eff-card:hover{transform:translateY(-6px);background:rgba(255,246,233,.12)}
+.eff-card .e-ico{font-size:32px;margin-bottom:14px}
+.eff-card b{font-size:17px;display:block;margin-bottom:7px}
+.eff-card p{font-size:13.5px;color:rgba(255,255,255,.7)}
+.photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.photo-strip figure{border-radius:24px;overflow:hidden;position:relative}
+.photo-strip img{width:100%;height:340px;object-fit:cover;transition:.5s}
+.photo-strip figure:hover img{transform:scale(1.05)}
+.photo-strip figcaption{position:absolute;left:16px;bottom:16px;background:rgba(14,36,23,.85);
+  color:var(--cream);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700}
+.spin-badge{position:absolute;right:-16px;top:22px;width:104px;height:104px;z-index:3;
+  animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.detail-gallery-img{width:100%;height:100%;object-fit:cover}
+.prod-art img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.prod-card:hover .prod-art img{transform:scale(1.05)}
+.cart-line .thumb img{width:100%;height:100%;object-fit:cover}
+@media(max-width:1020px){.eff-grid{grid-template-columns:repeat(2,1fr)}
+  .photo-strip{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){
+  .marquee-track,.spin-badge,.ai-fab .dot{animation:none}
+  html{scroll-behavior:auto}
+  .spray-scene{height:auto}.spray-sticky{position:static;height:auto;padding:60px 20px}
+}
+@media(max-width:1020px){
+  .prod-grid{grid-template-columns:repeat(3,1fr)}
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .trust{grid-template-columns:repeat(2,1fr)}
+  .hero-in{grid-template-columns:1fr;padding:52px 0}
+  .hero-art{min-height:310px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .nav-links{display:none}
+  .prod-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .shop-layout{grid-template-columns:1fr}
+  .detail,.checkout-layout{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .promo{padding:34px 24px}
+  .ai-panel{right:14px;bottom:82px}
+  .ai-fab{right:14px;bottom:14px;padding:13px 17px}
+  .hero-stats{gap:20px}
+  .select-mini{padding:6px 7px}
+  .trust{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">跨境电商多智能体客服</h1>
-  <button id="langBtn" type="button">EN</button>
-</header>
-<div class="hint" id="hint">试试：查一下订单 ORD-1001 的物流 / 无线耳机多少钱 / 我要申请订单 ORD-1002 退款 / 退货期限是多久</div>
-<main id="chat"></main>
-<form id="form">
-  <input type="text" id="input" autocomplete="off" placeholder="输入消息…">
-  <button type="submit" id="sendBtn">发送</button>
-</form>
+<div class="announce" id="announce"></div>
+<header class="nav"><div class="wrap">
+  <div class="nav-in">
+    <a class="logo" href="#/">KUBAY'S<span>.</span></a>
+    <nav class="nav-links" id="navLinks"></nav>
+    <div class="nav-right">
+      <select class="select-mini" id="langSel" onchange="setLang(this.value)">
+        <option value="zh">中文</option><option value="en">EN</option>
+      </select>
+      <select class="select-mini" id="curSel" onchange="setCurrency(this.value)">
+        <option>USD</option><option>CNY</option><option>EUR</option>
+      </select>
+      <button class="icon-btn" onclick="toggleSearch()" title="Search">⌕</button>
+      <button class="icon-btn" id="accountBtn" onclick="goAccount()" title="Account">◎</button>
+      <button class="icon-btn" onclick="openCart()" title="Cart">🛍
+        <span class="cart-count" id="cartCount" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="searchbar" id="searchbar">
+    <input id="searchInput" onkeydown="if(event.key==='Enter')doSearch(this.value)">
+  </div>
+</div></header>
+<main id="app"></main>
+<footer id="footer"></footer>
+<div class="scrim" id="scrim" onclick="closeCart()"></div>
+<aside class="drawer" id="cartDrawer"></aside>
+<button class="ai-fab" id="aiFab" onclick="toggleAI()"><span class="dot"></span><span id="aiFabText"></span></button>
+<section class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <div class="ai-avatar">✦</div>
+    <div style="flex:1"><b id="aiTitle"></b><span id="aiSub"></span></div>
+    <button onclick="toggleAI(false)" style="color:#fff;font-size:20px">✕</button>
+  </div>
+  <div class="ai-ctx" id="aiCtx"></div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-approve" id="aiApprove">
+    <button class="btn btn-accent btn-sm" style="flex:1" onclick="resumeAI(true)" id="aiApproveBtn"></button>
+    <button class="btn btn-ghost btn-sm" style="flex:1" onclick="resumeAI(false)" id="aiRejectBtn"></button>
+  </div>
+  <div class="ai-suggest" id="aiSuggest"></div>
+  <div class="ai-input">
+    <input id="aiInput" onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
 <script>
-let lang = "zh";
-let threadId = null;
-const chat = document.getElementById("chat");
-const input = document.getElementById("input");
-const i18n = {
-  zh: { title: "跨境电商多智能体客服", btn: "EN", send: "发送", ph: "输入消息…",
-        hint: "试试：查一下订单 ORD-1001 的物流 / 无线耳机多少钱 / 我要申请订单 ORD-1002 退款 / 退货期限是多久",
-        approve: "批准创建工单", reject: "拒绝" },
-  en: { title: "Cross-border Multi-Agent Support", btn: "中文", send: "Send", ph: "Type a message…",
-        hint: "Try: track my order ORD-1001 / how much are the earbuds / I want a refund for order ORD-1002 / what is the return window",
-        approve: "Approve ticket", reject: "Reject" },
+"use strict";
+const S = {
+  lang: localStorage.getItem("nova_lang") || "zh",
+  currency: localStorage.getItem("nova_currency") || "USD",
+  user: null, meta: null, cart: null, route: {}, pageCtx: {page_type:"home"},
+  checkout: {step:1, shipping:"standard", coupon:"", country:"US", address:{}, order:null, quote:null},
+  shop: {category:"", q:"", sort:"featured", page:1},
+  adminTab: "dashboard", detail: null, detailVariant: null, detailQty: 1,
 };
-document.getElementById("langBtn").onclick = () => {
-  lang = lang === "zh" ? "en" : "zh";
-  const t = i18n[lang];
-  document.getElementById("title").textContent = t.title;
-  document.getElementById("langBtn").textContent = t.btn;
-  document.getElementById("sendBtn").textContent = t.send;
-  document.getElementById("hint").textContent = t.hint;
-  input.placeholder = t.ph;
+const L = (zh, en) => S.lang === "zh" ? zh : en;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SYM = {USD:"$", CNY:"¥", EUR:"€"};
+const RATES = {USD:1, CNY:7.2, EUR:0.92};
+const money = usd => SYM[S.currency] + (Number(usd||0) * RATES[S.currency]).toFixed(2);
+const moneyIn = (amount, cur) => (SYM[cur] || "$") + Number(amount || 0).toFixed(2);
+const pname = p => S.lang === "zh" ? p.name_zh : p.name_en;
+const pdesc = p => S.lang === "zh" ? (p.description_zh || "") : (p.description_en || "");
+const pspecs = p => S.lang === "zh" ? (p.specs_zh || "") : (p.specs_en || "");
+async function api(path, opts = {}) {
+  const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.message || data.error || ("HTTP " + r.status));
+  return data;
+}
+const post = (path, body) => api(path, {method: "POST", body: JSON.stringify(body || {})});
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+function setLang(v) { S.lang = v; localStorage.setItem("nova_lang", v);
+  renderChrome(); route(); renderAIChrome(); }
+function setCurrency(v) { S.currency = v; localStorage.setItem("nova_currency", v);
+  renderChrome(); route(); }
+function toggleSearch() {
+  const bar = document.getElementById("searchbar");
+  bar.classList.toggle("open");
+  if (bar.classList.contains("open")) document.getElementById("searchInput").focus();
+}
+function doSearch(q) { S.shop = {category:"", q:q.trim(), sort:"featured", page:1};
+  if (S.route.name === "shop") route(); else location.hash = "#/shop"; }
+function goAccount() { location.hash = S.user ? "#/orders" : "#/login"; }
+function stars(rating) {
+  const full = Math.round(rating || 0);
+  return "★".repeat(full) + "☆".repeat(5 - full);
+}
+function badgeHtml(p) {
+  if (p.stock === 0) return `<span class="badge sale">${L("缺货","Sold out")}</span>`;
+  if (p.badge === "best-seller") return `<span class="badge">${L("热卖","Best seller")}</span>`;
+  if (p.badge === "new") return `<span class="badge new">${L("新品","New")}</span>`;
+  if (p.badge === "limited") return `<span class="badge limited">${L("限量","Limited")}</span>`;
+  if (p.compare_price_usd > p.price_usd)
+    return `<span class="badge sale">-${Math.round((1 - p.price_usd / p.compare_price_usd) * 100)}%</span>`;
+  return "";
+}
+/* generated product artwork: inline SVG, no external images */
+const ICON_PATHS = {
+  earbuds:'<circle cx="168" cy="150" r="34"/><circle cx="232" cy="150" r="34"/><path d="M168 184v52a20 20 0 0 0 40 0v-30M232 184v52a20 20 0 0 1-40 0"/>',
+  headphones:'<path d="M120 220v-40a80 80 0 0 1 160 0v40"/><rect x="104" y="205" width="34" height="66" rx="16"/><rect x="262" y="205" width="34" height="66" rx="16"/>',
+  speaker:'<rect x="150" y="86" width="100" height="168" rx="28"/><circle cx="200" cy="196" r="34"/><circle cx="200" cy="122" r="13"/>',
+  watch:'<rect x="158" y="112" width="84" height="104" rx="26"/><path d="M176 112l8-44h32l8 44M176 216l8 44h32l8-44"/><path d="M200 142v26l18 12"/>',
+  ring:'<circle cx="200" cy="188" r="66"/><circle cx="200" cy="188" r="40"/><circle cx="200" cy="116" r="10"/>',
+  charger:'<rect x="156" y="128" width="88" height="88" rx="20"/><path d="M182 128V92M218 128V92M200 216v44"/><path d="M206 148l-16 26h14l-8 24 24-32h-15z"/>',
+  dock:'<path d="M120 252h160M200 252V150"/><circle cx="200" cy="116" r="36"/><rect x="128" y="216" width="52" height="36" rx="12"/><rect x="224" y="216" width="52" height="36" rx="12"/>',
+  powerbank:'<rect x="138" y="78" width="124" height="196" rx="24"/><rect x="162" y="104" width="76" height="34" rx="8"/><path d="M206 168l-18 30h16l-10 28 28-38h-17z"/>',
+  light:'<path d="M84 236c44-70 88-70 116-118 26 44 70 48 116 118"/><circle cx="84" cy="236" r="9"/><circle cx="200" cy="118" r="9"/><circle cx="316" cy="236" r="9"/><path d="M142 196l10 10M258 196l-10 10"/>',
+  sensor:'<rect x="142" y="96" width="116" height="150" rx="24"/><path d="M200 132v64"/><circle cx="200" cy="210" r="13"/><path d="M168 160h64"/>',
+  doorbell:'<rect x="158" y="72" width="84" height="196" rx="24"/><circle cx="200" cy="128" r="24"/><circle cx="200" cy="128" r="9"/><circle cx="200" cy="220" r="15"/>',
+  keyboard:'<rect x="82" y="126" width="236" height="104" rx="18"/><path d="M108 156h24M146 156h24M184 156h24M222 156h24M260 156h24M108 188h24M146 188h24M222 188h24M260 188h24M160 214h80"/>',
+  mouse:'<rect x="152" y="78" width="96" height="180" rx="48"/><path d="M200 78v58"/>',
+  monitor:'<rect x="84" y="92" width="232" height="150" rx="14"/><path d="M200 242v30M156 276h88"/><path d="M120 210l52-52 36 30 62-62"/>',
+  box:'<path d="M200 84l92 44v104l-92 44-92-44V128z"/><path d="M108 128l92 44 92-44M200 172v104"/>',
+  spray:'<path d="M172 118h56v22h-56zM186 118V92h44l34 14-6 16h-44M214 140v18"/><path d="M168 158h64l10 26v74a16 16 0 0 1-16 16h-52a16 16 0 0 1-16-16v-74z"/><path d="M158 214h84"/>',
 };
-function addMsg(text, cls, meta) {
-  const div = document.createElement("div");
-  div.className = "msg " + cls;
-  div.textContent = text;
-  if (meta) {
-    const m = document.createElement("div");
-    m.className = "meta"; m.textContent = meta;
-    div.appendChild(m);
+/* Owner's press spray bottle, drawn as SVG (hero + scroll scene).
+   Groups: #pressHead moves down, .mist-p particles fade/spread,
+   driven by scroll progress in initScrollSpray(). */
+function sprayBottleSVG(cls) {
+  const mist = Array.from({length: 26}, (_, i) => {
+    const a = -0.55 + (i % 9) * 0.14, d = 46 + Math.floor(i / 9) * 44
+      + (i % 3) * 13;
+    const x = 268 + Math.cos(a) * d, y = 96 + Math.sin(a) * d * 0.72;
+    return `<circle class="mist-p" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}"
+      r="${3 + (i % 4)}" style="--d:${(i % 9) / 9}"/>`;
+  }).join("");
+  return `<svg class="${cls || ""}" viewBox="0 0 420 340" role="img"
+      aria-label="Press spray bottle">
+    <defs>
+      <linearGradient id="bottleBody" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fdfbf7"/><stop offset=".45" stop-color="#e9e2d2"/>
+        <stop offset="1" stop-color="#cfc2a8"/></linearGradient>
+      <linearGradient id="bottleLiquid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a7d7b5"/><stop offset="1" stop-color="#4d9a6a"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="196" cy="318" rx="96" ry="13" fill="rgba(0,0,0,.28)"/>
+    <g class="mist">${mist}</g>
+    <g class="press-head">
+      <path d="M196 62h54l44 17-7 20h-58v14h-33z" fill="#221a13"/>
+      <rect x="196" y="104" width="33" height="26" rx="5" fill="#3a2d20"/>
+      <circle cx="290" cy="88" r="5" fill="#fdba74"/>
+    </g>
+    <path d="M178 130h70l14 34v128a20 20 0 0 1-20 20h-58a20 20 0 0 1-20-20V164z"
+      fill="url(#bottleBody)"/>
+    <path d="M164 208h98v84a20 20 0 0 1-20 20h-58a20 20 0 0 1-20-20z"
+      fill="url(#bottleLiquid)" opacity=".85"/>
+    <rect x="182" y="176" width="62" height="52" rx="9" fill="#221a13"/>
+    <text x="213" y="200" text-anchor="middle" font-size="17" font-weight="900"
+      letter-spacing="2" fill="#fff">KUBAY'S</text>
+    <text x="213" y="218" text-anchor="middle" font-size="9.5"
+      letter-spacing="2.5" fill="#fdba74">SPRAY</text>
+    <path d="M182 142v150" stroke="rgba(255,255,255,.75)" stroke-width="9"
+      stroke-linecap="round"/>
+  </svg>`;
+}
+function initScrollSpray() {
+  const scene = document.getElementById("sprayScene");
+  if (!scene) return;
+  const head = scene.querySelector(".press-head");
+  const parts = scene.querySelectorAll(".mist-p");
+  const lines = scene.querySelectorAll(".spray-line");
+  const update = () => {
+    if (!document.body.contains(scene)) return;
+    const r = scene.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(total, 1)));
+    // press phase 0.15-0.45, hold, release 0.8-1
+    const press = p < .15 ? 0 : p < .45 ? (p - .15) / .3
+      : p < .8 ? 1 : 1 - (p - .8) / .2;
+    head.style.transform = `translateY(${(press * 13).toFixed(1)}px)`;
+    parts.forEach(el => {
+      const d = Number(el.style.getPropertyValue("--d") || 0);
+      const local = Math.min(1, Math.max(0, (press - d * .55) / .45));
+      el.style.opacity = (local * .85).toFixed(2);
+      el.style.transform =
+        `translate(${(local * 26).toFixed(1)}px,${(-local * 7).toFixed(1)}px) scale(${1 + local * .9})`;
+    });
+    lines.forEach((el, i) => {
+      const on = p >= i / lines.length && p < (i + 1.4) / lines.length;
+      el.style.opacity = on ? 1 : .22;
+      el.style.transform = on ? "none" : "translateY(10px)";
+    });
+  };
+  addEventListener("scroll", update, {passive: true});
+  update();
+}
+function art(p, big) {
+  if (p.image) return `<img src="/assets/${esc(p.image)}" alt="${esc(pname(p))}" loading="lazy">`;
+  const hue = p.hue ?? 150, icon = ICON_PATHS[p.icon] || ICON_PATHS.box;
+  const id = "g" + Math.random().toString(36).slice(2, 9);
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(pname(p))}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(${hue},72%,88%)"/>
+      <stop offset=".55" stop-color="hsl(${hue},68%,74%)"/>
+      <stop offset="1" stop-color="hsl(${(hue+38)%360},70%,58%)"/>
+    </linearGradient></defs>
+    <rect width="400" height="300" fill="url(#${id})"/>
+    <circle cx="330" cy="42" r="96" fill="rgba(255,255,255,.28)"/>
+    <circle cx="52" cy="272" r="72" fill="rgba(255,255,255,.2)"/>
+    <g fill="none" stroke="rgba(28,20,14,.82)" stroke-width="${big?7:8}"
+       stroke-linecap="round" stroke-linejoin="round"
+       transform="translate(0,-8) scale(1)">${icon}</g>
+    <text x="24" y="278" font-size="15" font-weight="800" letter-spacing="3"
+      fill="rgba(20,50,32,.55)">KUBAY'S</text></svg>`;
+}
+function productCard(p) {
+  const first = (p.variants || []).find(v => v.stock > 0) || (p.variants || [])[0];
+  return `<article class="prod-card">${badgeHtml(p)}
+    <div class="prod-art" onclick="location.hash='#/product/${p.sku}'">${art(p)}</div>
+    <div class="prod-body">
+      <div class="small muted">${esc(catName(p.category))}</div>
+      <h3 onclick="location.hash='#/product/${p.sku}'">${esc(pname(p))}</h3>
+      <div><span class="stars">${stars(p.rating)}</span>
+        <span class="small muted">${p.rating} (${p.reviews})</span></div>
+      <div class="prod-foot">
+        <div><span class="price">${money(p.price_usd)}</span>
+        ${p.compare_price_usd ? `<span class="compare">${money(p.compare_price_usd)}</span>` : ""}</div>
+        <button class="add-btn" title="${L("加入购物车","Add to cart")}"
+          ${first && first.stock > 0 ? `onclick="addToCart('${first.variant_id}',1)"` : "disabled style='opacity:.35'"}>+</button>
+      </div>
+    </div></article>`;
+}
+function catName(slug) {
+  const c = (S.meta?.categories || []).find(c => c.slug === slug);
+  return c ? L(c.name_zh, c.name_en) : slug;
+}
+/* ============ chrome (announce/nav/footer) ============ */
+function renderChrome() {
+  document.documentElement.lang = S.lang === "zh" ? "zh-CN" : "en";
+  document.getElementById("langSel").value = S.lang;
+  document.getElementById("curSel").value = S.currency;
+  document.getElementById("announce").innerHTML = L(
+    "治源头，不掩盖 · 订单满 <b>$100 免运费</b> · 优惠码 <b>WELCOME10</b> 满 $50 享 9 折",
+    "Treat the source, not just the air · <b>Free shipping over $100</b> · <b>WELCOME10</b> 10% off $50+");
+  document.getElementById("navLinks").innerHTML = `
+    <a href="#/shop">${L("全部商品","Shop")}</a>
+    ${(S.meta?.categories || []).slice(0,4).map(c =>
+      `<a href="#/shop" onclick="S.shop.category='${c.slug}';S.shop.page=1">${esc(L(c.name_zh,c.name_en))}</a>`).join("")}
+    <a href="#/orders">${L("我的订单","Orders")}</a>
+    ${S.user?.role === "admin" ? `<a href="#/admin">${L("后台","Admin")}</a>` : ""}`;
+  document.getElementById("searchInput").placeholder =
+    L("搜索除臭浓缩液、喷雾瓶、补充装…","Search odor concentrate, spray bottle, refill…");
+  document.getElementById("accountBtn").title = S.user
+    ? S.user.email : L("登录","Sign in");
+  updateCartBadge();
+  document.getElementById("footer").innerHTML = `<div class="wrap">
+    <div class="foot-grid">
+      <div><div class="logo" style="color:#fff">KUBAY'S<span>.</span></div>
+        <p class="small" style="margin-top:14px;max-width:300px">${L(
+          "KUBAY'S — Air Science Laboratory。宠物除臭护理浓缩液独立站，嵌入 LangGraph 多智能体客服，商城与客服共享同一业务数据（毕业论文演示）。",
+          "KUBAY'S — Air Science Laboratory. Pet odor care concentrate storefront with an embedded LangGraph multi-agent assistant sharing live shop data (thesis demo).")}</p></div>
+      <div><h4>${L("购物","Shop")}</h4><ul>
+        ${(S.meta?.categories || []).map(c =>
+          `<li><a href="#/shop" onclick="S.shop.category='${c.slug}'">${esc(L(c.name_zh,c.name_en))}</a></li>`).join("")}
+      </ul></div>
+      <div><h4>${L("客户服务","Support")}</h4><ul>
+        <li><a href="#/orders">${L("订单与物流","Orders & tracking")}</a></li>
+        <li><a href="#/aftersales">${L("售后进度","After-sales")}</a></li>
+        <li><a href="#" onclick="toggleAI(true);return false">${L("AI 客服助手","AI assistant")}</a></li>
+        <li>${L("30 天退货 · 宠物儿童家居安全","30-day returns · safe for pets, kids & home")}</li>
+      </ul></div>
+      <div><h4>${L("配送政策","Shipping")}</h4><ul>
+        <li>${L("标准配送 7-12 个工作日","Standard 7-12 business days")}</li>
+        <li>${L("满 $100 免运费","Free shipping over $100")}</li>
+        <li>${L("欧盟订单含 VAT（IOSS）","EU orders include VAT (IOSS)")}</li>
+        <li>${L("演示站：模拟支付","Demo store: mock payment")}</li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 KUBAY'S · Air Science Laboratory</span>
+      <span>${L("毕业论文演示 · 商品与订单均为模拟数据","Thesis demo · fictional products & orders")}</span></div>
+  </div>`;
+}
+function updateCartBadge() {
+  const el = document.getElementById("cartCount");
+  const n = S.cart?.count || 0;
+  el.textContent = n; el.style.display = n ? "grid" : "none";
+}
+async function refreshCart() {
+  S.cart = await api("/api/cart?currency=" + S.currency);
+  updateCartBadge(); renderCartDrawer();
+  return S.cart;
+}
+/* ============ home ============ */
+const CAT_STYLE = {
+  "odor-care":["🌿","linear-gradient(135deg,#0e2417,#1d6b3c)"],
+  bundles:["🧺","linear-gradient(135deg,#7a5a17,#c9a24b)"],
+  accessories:["💨","linear-gradient(135deg,#dcead2,#8fbc94)"],
+};
+async function viewHome(app) {
+  S.pageCtx = {page_type:"home"};
+  const [best, fresh] = await Promise.all([
+    api("/api/products?sort=rating&page_size=8&currency=" + S.currency),
+    api("/api/products?sort=newest&page_size=4&currency=" + S.currency)]);
+  const heroP = best.items[0], heroP2 = best.items[2] || best.items[1];
+  app.innerHTML = `
+  <section class="hero"><div class="wrap hero-in">
+    <div>
+      <div class="eyebrow">KUBAY'S · Air Science Laboratory</div>
+      <h1>PET ODOR<br><em>RESET</em></h1>
+      <p class="sub">${L(
+        "宠物除臭护理浓缩液。分子级分解异味，治源头不掩盖——低香，宠物、儿童与家居安全。128x 强效 / 512x 日常，一瓶约用三个月。",
+        "Pet odor care concentrate. Breaks down odors at the molecular level — treat the source, not just the air. Low scent, safe for pets, kids & home. 128x strong / 512x daily.")}</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a class="btn btn-accent" href="#/product/KUB-001">${L("选购套装","Shop the kit")} →</a>
+        <button class="btn btn-ghost" onclick="toggleAI(true)">${L("问问 AI 客服","Ask the AI assistant")}</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>128x / 512x</b><span>${L("两种稀释","Dilutions")}</span></div>
+        <div><b>200ml</b><span>6.76 fl oz</span></div>
+        <div><b>~3${L("个月"," mo")}</b><span>${L("一瓶用量（品牌口径）","Per bottle (brand claim)")}</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-card" style="left:6%;top:0;width:78%;transform:rotate(-1.5deg);cursor:pointer;background:rgba(255,253,247,.92)"
+        onclick="location.hash='#/product/KUB-001'">
+        <div class="art"><img src="/assets/hero-main.jpg" alt="KUBAY'S PET ODOR RESET"
+          style="width:100%;height:430px;object-fit:cover;object-position:center 30%"></div>
+        <div class="cap"><span>PET ODOR RESET ${L("套装","Kit")}</span><b>${money(24.99)}</b></div>
+      </div>
+    </div>
+  </div></section>
+  <section class="spray-scene" id="sprayScene">
+    <div class="spray-sticky">
+      <div class="bottle-wrap">${sprayBottleSVG()}</div>
+      <div class="spray-lines">
+        <div class="spray-line"><div class="eyebrow">128x · ${L("强效","Strong odor")}</div>
+          <h2>${L("4ml + 水至 500ml","4ml + water to 500ml")}</h2>
+          <p>${L("往下滚动，扳机下压。强效稀释专攻猫砂盆与狗尿味等重异味源头。",
+                 "Keep scrolling — the trigger presses down. Strong dilution for litter boxes and urine odor at the source.")}</p></div>
+        <div class="spray-line"><div class="eyebrow">512x · ${L("日常","Daily use")}</div>
+          <h2>${L("2ml + 水至 1000ml","2ml + water to 1000ml")}</h2>
+          <p>${L("日常维护稀释，量杯盖 2/3/4ml 刻度一次量准；稀释液 24 小时内用完。",
+                 "Daily dilution with 2/3/4ml cap marks; use the mix within 24 hours.")}</p></div>
+        <div class="spray-line"><div class="eyebrow">${L("细雾","Fine mist")}</div>
+          <h2>${L("细雾均匀覆盖","Even fine-mist coverage")}</h2>
+          <p>${L("连续细雾非高压水柱，均匀覆盖地毯、宠物窝与地板，不滴漏。",
+                 "Continuous fine mist, not a harsh jet — even coverage on carpets, pet beds and floors.")}</p></div>
+        <div class="spray-line"><div class="eyebrow">${L("治源头","Treat the source")}</div>
+          <h2>${L("分解异味，不掩盖","Breaks down, never masks")}</h2>
+          <p>${L("生物酶复合物分子级分解异味；低香，宠物儿童家居安全，织物不褪色。",
+                 "Bio-enzyme blend breaks odor down at the molecular level. Low scent, pet/kid/home safe, color-safe.")}</p>
+          <p style="margin-top:18px"><a class="btn btn-light" href="#/product/KUB-001">
+            ${L("选购套装","Shop the kit")} →</a></p></div>
+      </div>
+    </div>
+  </section>
+  <section class="block"><div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">${L("品类","Collections")}</div>
+      <h2>${L("按品类逛逛","Shop by category")}</h2></div>
+      <a class="sec-link" href="#/shop">${L("全部商品","View all")} →</a></div>
+    <div class="cat-grid">${(S.meta?.categories || []).map(c => `
+      <button class="cat-card" style="background:${(CAT_STYLE[c.slug]||[])[1] || "#333"}"
+        onclick="S.shop.category='${c.slug}';S.shop.page=1;location.hash='#/shop'">
+        <div class="cat-ico">${(CAT_STYLE[c.slug]||[])[0] || "✦"}</div>
+        <h3>${esc(L(c.name_zh, c.name_en))}</h3><p>${esc(L(c.tagline_zh, c.tagline_en))}</p>
+      </button>`).join("")}</div>
+  </div></section>
+  <section class="block"><div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">${L("热卖","Best sellers")}</div>
+      <h2>${L("大家都在买","Loved worldwide")}</h2></div>
+      <a class="sec-link" href="#/shop">${L("查看全部","View all")} →</a></div>
+    <div class="prod-grid">${best.items.slice(0,4).map(productCard).join("")}</div>
+  </div></section>
+  <div class="wrap"><div class="trust">
+    ${[["🌍",L("全球配送","Global shipping"),L("40+ 国家/地区，含税专线可选","40+ countries, DDP tax-included option")],
+       ["↩️",L("30 天退货","Easy returns"),L("签收 30 天内无理由退货","Change-of-mind returns within 30 days")],
+       ["🔒",L("安全结算","Secure checkout"),L("加密支付，不保存完整卡号","Encrypted payments, no card storage")],
+       ["✦",L("AI 智能客服","AI support"),L("稀释用法、查单、物流、售后一句话搞定","Dilution, orders, tracking & returns in one chat")]]
+      .map(([i,t,d]) => `<div class="trust-item"><div class="t-ico">${i}</div>
+        <div><b>${t}</b><p>${d}</p></div></div>`).join("")}
+  </div></div>
+  <div class="marquee"><div class="marquee-track">${Array(2).fill(
+    ["Treat the source","128x strong","512x daily","Fine mist","Pet & kid safe","Color-safe","Low scent"]
+    .map(t => `<span>${t} <b>✦</b></span>`).join("")).join("")}</div></div>
+  <div class="wrap"><section class="efficacy">
+    <div class="eyebrow" style="color:#e9c979">${L("为什么有效","Why it works")}</div>
+    <h2>${L("空气科学，<br>不是香精掩盖","Air science,<br>not fragrance masking")}</h2>
+    <div class="eff-grid">
+      ${[["🧬",L("生物酶分解","Bio-enzyme breakdown"),L("生物酶复合物 + 过氧化氢酶 + 葡萄糖氧化酶，分子级分解异味。","Bio-enzyme blend with catalase & glucose oxidase breaks odor down molecularly.")],
+         ["🌿",L("低香温和","Low scent"),L("无人工香精、无刺激化学品，闻起来是干净，不是香。","No artificial fragrance or harsh chemicals — clean, not perfumed.")],
+         ["🐾",L("宠物儿童安全","Pet & kid safe"),L("宠物、儿童与家居安全，猫砂盆、宠物窝放心喷。","Safe around pets, kids and home — litter boxes and pet beds included.")],
+         ["🛋️",L("织物不褪色","Color-safe"),L("无氧化剂无漂白，地毯、沙发、宠物窝织物可用。","No oxidizers or bleach; safe on carpets, sofas and pet-bed fabrics.")]]
+        .map(([i,t,d]) => `<div class="eff-card"><div class="e-ico">${i}</div><b>${t}</b><p>${d}</p></div>`).join("")}
+    </div></section>
+    <div class="photo-strip">
+      <figure><img src="/assets/scene-carpet.jpg" alt=""><figcaption>${L("地毯喷洒 · 前后对比","Carpet spray · before/after")}</figcaption></figure>
+      <figure><img src="/assets/scene-grid.jpg" alt=""><figcaption>${L("猫砂盆 / 宠物窝 / 地板","Litter box · pet bed · floors")}</figcaption></figure>
+      <figure><img src="/assets/fine-mist.jpg" alt=""><figcaption>${L("细雾对比","Fine-mist comparison")}</figcaption></figure>
+    </div>
+  </div>
+  <section class="block" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">${L("全系列","The line")}</div>
+      <h2>${L("套装、补充装与配件","Kits, refills & accessories")}</h2></div></div>
+    <div class="prod-grid">${fresh.items.map(productCard).join("")}</div>
+    <div class="promo" style="margin-top:56px">
+      <div class="eyebrow" style="color:#fdba74">${L("新客礼遇","Welcome offer")}</div>
+      <h2>${L("首单满 $50 享 9 折","10% off your first $50+ order")}</h2>
+      <p>${L("结账输入优惠码 WELCOME10；满 $100 再享免运费。优惠与客服政策可直接问右下角 AI 助手。",
+             "Use code WELCOME10 at checkout, plus free shipping over $100. Ask the AI assistant about offers and policies.")}</p>
+      <a class="btn btn-light" href="#/shop">${L("开始选购","Start shopping")}</a>
+    </div>
+  </div></section>`;
+  initScrollSpray();
+}
+/* ============ shop ============ */
+async function viewShop(app) {
+  S.pageCtx = {page_type:"shop"};
+  const qs = new URLSearchParams({sort:S.shop.sort, page:S.shop.page,
+    page_size:12, currency:S.currency});
+  if (S.shop.category) qs.set("category", S.shop.category);
+  if (S.shop.q) qs.set("q", S.shop.q);
+  const data = await api("/api/products?" + qs);
+  const cats = S.meta?.categories || [];
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">${L("全部商品","Shop")}</div>
+      <h1>${S.shop.q ? L(`“${esc(S.shop.q)}” 的结果`, `Results for “${esc(S.shop.q)}”`)
+                      : esc(S.shop.category ? catName(S.shop.category) : L("全部商品","All products"))}</h1></div>
+    <div class="shop-layout">
+      <aside class="filters">
+        <h4>${L("品类","Category")}</h4>
+        <button class="filter-item ${!S.shop.category ? "on" : ""}"
+          onclick="setShopCat('')">${L("全部","All")}<span>${data.total}</span></button>
+        ${cats.map(c => `<button class="filter-item ${S.shop.category === c.slug ? "on" : ""}"
+          onclick="setShopCat('${c.slug}')">${esc(L(c.name_zh,c.name_en))}</button>`).join("")}
+        <h4>${L("排序","Sort")}</h4>
+        ${[["featured",L("推荐","Featured")],["rating",L("评分最高","Top rated")],
+           ["price_asc",L("价格从低到高","Price ↑")],["price_desc",L("价格从高到低","Price ↓")],
+           ["newest",L("最新上架","Newest")]].map(([v,t]) =>
+          `<button class="filter-item ${S.shop.sort === v ? "on" : ""}"
+            onclick="S.shop.sort='${v}';S.shop.page=1;route()">${t}</button>`).join("")}
+        <h4>${L("优惠","Offers")}</h4>
+        <p class="small muted">${L("WELCOME10 满 $50 享 9 折<br>FREESHIP 满 $50 免运费<br>满 $100 标准配送免运费",
+          "WELCOME10: 10% off $50+<br>FREESHIP: free shipping $50+<br>Free standard shipping over $100")}</p>
+      </aside>
+      <div>
+        <div class="shop-bar"><span class="muted small">${data.total} ${L("件商品","products")}</span>
+          ${S.shop.q ? `<button class="chip" onclick="S.shop.q='';route()">✕ ${esc(S.shop.q)}</button>` : ""}</div>
+        ${data.items.length ? `<div class="prod-grid" style="grid-template-columns:repeat(3,1fr)">
+          ${data.items.map(productCard).join("")}</div>`
+          : `<div class="empty"><div class="big">⌕</div>${L("没有找到匹配的商品，换个关键词试试，或问问 AI 客服推荐。",
+              "No matches. Try another keyword or ask the AI assistant.")}</div>`}
+        ${data.pages > 1 ? `<div style="display:flex;gap:8px;justify-content:center;margin:34px 0">
+          ${Array.from({length:data.pages}, (_,i) =>
+            `<button class="chip ${data.page === i+1 ? "on" : ""}"
+              onclick="S.shop.page=${i+1};route();scrollTo(0,0)">${i+1}</button>`).join("")}
+        </div>` : ""}
+      </div>
+    </div></div>`;
+}
+function setShopCat(slug) { S.shop.category = slug; S.shop.page = 1; route(); }
+/* ============ product detail ============ */
+async function viewProduct(app, sku) {
+  const p = await api(`/api/products/${sku}?currency=${S.currency}`);
+  S.detail = p;
+  S.detailVariant = (p.variants.find(v => v.stock > 0) || p.variants[0])?.variant_id;
+  S.detailQty = 1;
+  S.pageCtx = {page_type:"product", product_id:p.sku, variant_id:S.detailVariant};
+  const rel = await api(`/api/products?category=${p.category}&page_size=5&currency=${S.currency}`);
+  app.innerHTML = `<div class="wrap">
+    <p class="small muted" style="padding-top:22px"><a href="#/shop">${L("全部商品","Shop")}</a>
+      / ${esc(catName(p.category))} / ${esc(pname(p))}</p>
+    <div class="detail">
+      <div style="position:relative">
+        <div class="detail-art">${badgeHtml(p)}${art(p, true)}</div>
+        <svg class="spin-badge" viewBox="0 0 100 100">
+          <defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+          <circle cx="50" cy="50" r="49" fill="#14532d"/>
+          <text font-size="10.5" font-weight="800" letter-spacing="2.5" fill="#fff6e9">
+            <textPath href="#circ">PET SAFE · COLOR-SAFE · LOW SCENT · </textPath></text>
+          <text x="50" y="57" text-anchor="middle" font-size="19">🐾</text>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
+          ${["hero-main.jpg","scene-grid.jpg","ingredients.jpg"].map(img =>
+            `<img src="/assets/${img}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:16px;cursor:pointer"
+              onclick="document.querySelector('.detail-art').innerHTML='<img class=detail-gallery-img src=/assets/${img}>'">`).join("")}
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">${esc(catName(p.category))} · ${p.sku}</div>
+        <h1 style="font-size:clamp(30px,4vw,44px);font-weight:850;margin:10px 0">${esc(pname(p))}</h1>
+        <div><span class="stars">${stars(p.rating)}</span>
+          <span class="small muted">${p.rating} · ${p.reviews} ${L("条评价","reviews")}</span></div>
+        <p style="margin:16px 0;color:var(--ink-2);font-size:16.5px">${esc(pdesc(p))}</p>
+        <div id="detailPrice"></div>
+        <div class="field" style="margin-top:18px"><label>${L("规格 / 颜色","Variant")}</label>
+          <div class="variant-row" id="variantRow"></div></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0">
+          <div class="qty"><button onclick="chgQty(-1)">−</button>
+            <span id="qtyNum">1</span><button onclick="chgQty(1)">+</button></div>
+          <button class="btn btn-dark" id="addBtn" onclick="addDetailToCart()">${L("加入购物车","Add to cart")}</button>
+          <button class="btn btn-accent" onclick="buyNow()">${L("立即购买","Buy now")}</button>
+        </div>
+        <button class="btn btn-ghost" onclick="askAIProduct()">✦ ${L("问 AI 这款产品","Ask AI about this product")}</button>
+        <div class="spec-list">
+          <div><span>${L("规格","Specs")}</span><span>${esc(pspecs(p))}</span></div>
+          <div><span>${L("库存","Stock")}</span><span id="detailStock"></span></div>
+          <div><span>${L("配送","Delivery")}</span><span>${L("标准 7-12 个工作日 · 满 $100 免运费","Standard 7-12 business days · free over $100")}</span></div>
+          <div><span>${L("退货保修","Returns & warranty")}</span><span>${L("30 天退货 · 宠物儿童家居安全","30-day returns · safe for pets, kids & home")}</span></div>
+        </div>
+      </div>
+    </div>
+    <section class="block"><div class="sec-head"><div>
+      <div class="eyebrow">${L("你可能还喜欢","You may also like")}</div>
+      <h2>${L("相关推荐","Related products")}</h2></div></div>
+      <div class="prod-grid">${rel.items.filter(x => x.sku !== p.sku).slice(0,4).map(productCard).join("")}</div>
+    </section></div>`;
+  renderDetailVariant();
+}
+function curVariant() {
+  return S.detail.variants.find(v => v.variant_id === S.detailVariant);
+}
+function renderDetailVariant() {
+  const p = S.detail, v = curVariant();
+  document.getElementById("variantRow").innerHTML = p.variants.map(x =>
+    `<button class="chip ${x.variant_id === S.detailVariant ? "on" : ""}"
+      ${x.stock === 0 ? "disabled style='opacity:.4'" : ""}
+      onclick="S.detailVariant='${x.variant_id}';S.pageCtx.variant_id='${x.variant_id}';renderDetailVariant()">
+      ${esc(L(x.label_zh, x.label_en))}${x.stock === 0 ? " · " + L("缺货","sold out") : ""}</button>`).join("");
+  document.getElementById("detailPrice").innerHTML =
+    `<span class="price" style="font-size:30px">${money(v.price_usd)}</span>
+     ${p.compare_price_usd ? `<span class="compare" style="font-size:18px">${money(p.compare_price_usd + (v.price_delta_usd||0))}</span>` : ""}
+     <span class="small muted"> ${S.currency}</span>`;
+  document.getElementById("detailStock").textContent = v.stock > 0
+    ? L(`现货 ${v.stock} 件`, `${v.stock} in stock`) : L("暂时缺货","Out of stock");
+  document.getElementById("addBtn").disabled = v.stock === 0;
+  document.getElementById("qtyNum").textContent = S.detailQty;
+}
+function chgQty(d) {
+  const v = curVariant();
+  S.detailQty = Math.min(Math.max(1, S.detailQty + d), Math.max(1, v.stock));
+  document.getElementById("qtyNum").textContent = S.detailQty;
+}
+async function addDetailToCart() {
+  await addToCart(S.detailVariant, S.detailQty);
+}
+async function buyNow() {
+  await addToCart(S.detailVariant, S.detailQty, true);
+  closeCart(); location.hash = "#/checkout";
+}
+function askAIProduct() {
+  toggleAI(true);
+  sendAI(L("这款产品有什么特点？配送要多久，退货政策呢？",
+           "Tell me about this product — delivery time and returns?"));
+}
+/* ============ cart drawer ============ */
+async function addToCart(variantId, qty = 1, silent = false) {
+  try {
+    S.cart = await post("/api/cart/items", {variant_id: variantId, qty});
+    updateCartBadge(); renderCartDrawer();
+    if (!silent) openCart();
+  } catch (e) { toast(e.message); }
+}
+function openCart() {
+  document.getElementById("scrim").classList.add("open");
+  document.getElementById("cartDrawer").classList.add("open");
+  renderCartDrawer();
+}
+function closeCart() {
+  document.getElementById("scrim").classList.remove("open");
+  document.getElementById("cartDrawer").classList.remove("open");
+}
+async function cartQty(variantId, qty) {
+  try {
+    S.cart = await api("/api/cart/items/" + variantId,
+      {method:"PATCH", body: JSON.stringify({variant_id: variantId, qty})});
+    updateCartBadge(); renderCartDrawer();
+    if (S.route.name === "cart" || S.route.name === "checkout") route();
+  } catch (e) { toast(e.message); }
+}
+function cartLinesHtml(cart) {
+  if (!cart.items.length)
+    return `<div class="empty"><div class="big">🛍</div>${L("购物车是空的","Your cart is empty")}</div>`;
+  return cart.items.map(i => `<div class="cart-line">
+    <div class="thumb">${art(i)}</div>
+    <div style="flex:1">
+      <b style="font-size:14.5px">${esc(L(i.name_zh, i.name_en))}</b>
+      <div class="small muted">${esc(L(i.label_zh, i.label_en))} · ${i.variant_id}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div class="qty" style="transform:scale(.86);transform-origin:left">
+          <button onclick="cartQty('${i.variant_id}',${i.qty - 1})">−</button>
+          <span>${i.qty}</span>
+          <button onclick="cartQty('${i.variant_id}',${i.qty + 1})">+</button></div>
+        <b>${money(i.line_total_usd)}</b>
+      </div>
+    </div></div>`).join("");
+}
+function renderCartDrawer() {
+  const cart = S.cart || {items:[], subtotal_usd:0, count:0,
+    free_shipping_remaining_usd:100};
+  const pct = Math.min(100, cart.subtotal_usd);
+  document.getElementById("cartDrawer").innerHTML = `
+    <div class="drawer-head"><b style="font-size:18px">${L("购物车","Your cart")}
+      (${cart.count})</b>
+      <button onclick="closeCart()" style="font-size:20px">✕</button></div>
+    <div style="padding:16px 22px 0">
+      <div class="small">${cart.free_shipping_remaining_usd > 0
+        ? L(`还差 <b>${money(cart.free_shipping_remaining_usd)}</b> 满 $100 免运费`,
+            `Add <b>${money(cart.free_shipping_remaining_usd)}</b> more for free shipping`)
+        : L("🎉 已达到满 $100 免运费","🎉 Free shipping unlocked")}</div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="drawer-items">${cartLinesHtml(cart)}</div>
+    <div class="drawer-foot">
+      <div class="sum-line"><span>${L("小计","Subtotal")}</span><b>${money(cart.subtotal_usd)}</b></div>
+      <p class="small muted" style="margin-bottom:14px">${L("运费与优惠在结账时计算","Shipping & discounts calculated at checkout")}</p>
+      <button class="btn btn-accent" style="width:100%" ${cart.count ? "" : "disabled"}
+        onclick="closeCart();location.hash='#/checkout'">${L("去结算","Checkout")} →</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:10px"
+        onclick="closeCart();location.hash='#/cart'">${L("查看购物车","View cart")}</button>
+    </div>`;
+}
+async function viewCart(app) {
+  S.pageCtx = {page_type:"cart",
+    cart:{items:(S.cart?.items || []).map(i => ({variant_id:i.variant_id, qty:i.qty}))}};
+  const cart = S.cart;
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">${L("购物车","Cart")}</div>
+      <h1>${L("你的购物车","Your cart")}</h1></div>
+    <div class="checkout-layout" style="margin-top:26px">
+      <div class="card">${cartLinesHtml(cart)}</div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">${L("订单摘要","Summary")}</h3>
+        <div class="sum-line"><span>${L("小计","Subtotal")}</span><span>${money(cart.subtotal_usd)}</span></div>
+        <div class="sum-line"><span>${L("运费","Shipping")}</span><span>${L("结账时计算","At checkout")}</span></div>
+        <div class="sum-line sum-total"><span>${L("合计","Total")}</span><span>${money(cart.subtotal_usd)}</span></div>
+        <button class="btn btn-accent" style="width:100%;margin-top:16px" ${cart.count ? "" : "disabled"}
+          onclick="location.hash='#/checkout'">${L("去结算","Checkout")} →</button>
+        <p class="small muted" style="margin-top:12px">${L(
+          "运费、免邮门槛、优惠券问题可问右下角 AI 客服，它能看到你的购物车。",
+          "Ask the AI assistant about shipping and coupons — it can see your cart.")}</p>
+      </div>
+    </div></div>`;
+}
+/* ============ auth ============ */
+function viewAuth(app, mode) {
+  S.pageCtx = {page_type: mode};
+  const isLogin = mode === "login";
+  app.innerHTML = `<div class="wrap" style="max-width:520px">
+    <div class="page-head" style="text-align:center">
+      <div class="eyebrow">NOVA Account</div>
+      <h1>${isLogin ? L("欢迎回来","Welcome back") : L("创建账户","Create account")}</h1>
+      <p class="muted" style="margin-top:10px">${L(
+        "登录后可结算、查订单、办售后，AI 客服也能识别你的订单。",
+        "Sign in to check out, track orders and let the AI assistant recognise your orders.")}</p>
+    </div>
+    <div class="card" style="margin-top:26px">
+      ${isLogin ? "" : `<div class="field"><label>${L("姓名","Name")}</label>
+        <input id="authName" autocomplete="name"></div>`}
+      <div class="field"><label>Email</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="demo@kubays.example"></div>
+      <div class="field"><label>${L("密码","Password")}</label>
+        <input id="authPass" type="password" autocomplete="${isLogin ? "current" : "new"}-password"
+          onkeydown="if(event.key==='Enter')submitAuth('${mode}')"></div>
+      <button class="btn btn-dark" style="width:100%" onclick="submitAuth('${mode}')">
+        ${isLogin ? L("登录","Sign in") : L("注册并登录","Register")}</button>
+      <p class="small muted" style="text-align:center;margin-top:16px">
+        ${isLogin ? L("还没有账户？","New here?") : L("已有账户？","Already registered?")}
+        <a href="#/${isLogin ? "register" : "login"}" style="color:var(--accent);font-weight:700">
+          ${isLogin ? L("注册","Create account") : L("登录","Sign in")}</a></p>
+      <div style="background:var(--accent-soft);border-radius:12px;padding:14px;margin-top:18px" class="small">
+        <b>${L("演示账户","Demo accounts")}</b><br>
+        demo@kubays.example / demo1234<br>admin@kubays.example / admin1234</div>
+    </div></div>`;
+}
+async function submitAuth(mode) {
+  const body = {email: document.getElementById("authEmail").value,
+    password: document.getElementById("authPass").value,
+    name: document.getElementById("authName")?.value || ""};
+  try {
+    const r = await post("/api/auth/" + mode, body);
+    S.user = r.user; await refreshCart(); renderChrome();
+    toast(L(`欢迎，${r.user.name}`, `Welcome, ${r.user.name}`));
+    location.hash = S.cart?.count ? "#/checkout" : "#/orders";
+  } catch (e) { toast(e.message); }
+}
+async function logout() {
+  await post("/api/auth/logout"); S.user = null;
+  await refreshCart(); renderChrome(); location.hash = "#/";
+  toast(L("已退出登录","Signed out"));
+}
+/* ============ checkout ============ */
+function shipName(code) {
+  return {standard:L("标准配送","Standard"), ddp:L("含税专线 DDP","DDP tax-included"),
+          express:L("加急快递","Express")}[code] || code;
+}
+function shipDays(code) {
+  const m = (S.meta?.shipping_methods || []).find(m => m.code === code);
+  return m ? L(m.days_zh, m.days_en) : "";
+}
+async function viewCheckout(app) {
+  S.pageCtx = {page_type:"checkout",
+    cart:{items:(S.cart?.items || []).map(i => ({variant_id:i.variant_id, qty:i.qty}))}};
+  if (!S.user) {
+    app.innerHTML = `<div class="wrap"><div class="empty">
+      <div class="big">◎</div><h2>${L("结算需要先登录","Sign in to check out")}</h2>
+      <p style="margin:12px 0 22px">${L("游客购物车会合并到你的账户，不会丢失。",
+        "Your guest cart merges into your account — nothing is lost.")}</p>
+      <a class="btn btn-dark" href="#/login">${L("去登录","Sign in")}</a>
+      <a class="btn btn-ghost" href="#/register">${L("注册账户","Register")}</a></div></div>`;
+    return;
   }
-  chat.appendChild(div);
-  window.scrollTo(0, document.body.scrollHeight);
-  return div;
+  if (!S.cart?.count && !S.checkout.order) {
+    app.innerHTML = `<div class="wrap"><div class="empty"><div class="big">🛍</div>
+      ${L("购物车是空的","Your cart is empty")}<br><br>
+      <a class="btn btn-dark" href="#/shop">${L("去选购","Shop now")}</a></div></div>`;
+    return;
+  }
+  await refreshQuote();
+  renderCheckout(app);
 }
-function renderResult(data) {
-  threadId = data.thread_id;
-  const cites = (data.citations || []).map(c => c.id).join(", ");
-  const meta = [data.agent, data.intent, data.status, cites].filter(Boolean).join(" · ");
-  const div = addMsg(data.answer || "(no answer)", "bot", meta);
-  if (data.status === "pending_approval") {
-    const wrap = document.createElement("div");
-    wrap.className = "approve";
-    const yes = document.createElement("button");
-    yes.className = "yes"; yes.textContent = i18n[lang].approve;
-    const no = document.createElement("button");
-    no.className = "no"; no.textContent = i18n[lang].reject;
-    yes.onclick = () => resume(true, wrap);
-    no.onclick = () => resume(false, wrap);
-    wrap.append(yes, no);
-    div.appendChild(wrap);
+async function refreshQuote() {
+  try {
+    S.checkout.quote = await post("/api/checkout/quote", {
+      shipping_method: S.checkout.shipping, coupon_code: S.checkout.coupon || null,
+      currency: S.currency, country: S.checkout.country});
+    S.checkout.quoteError = "";
+  } catch (e) {
+    S.checkout.quoteError = e.message;
+    S.checkout.quote = await post("/api/checkout/quote", {
+      shipping_method: S.checkout.shipping, currency: S.currency,
+      country: S.checkout.country}).catch(() => null);
   }
 }
-async function resume(approved, wrap) {
-  wrap.remove();
-  const r = await fetch("/chat/resume", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ thread_id: threadId, approved }),
-  });
-  renderResult(await r.json());
+function summaryHtml(q) {
+  if (!q) return "";
+  return `<div class="sum-line"><span>${L("商品小计","Subtotal")}</span><span>${money(q.subtotal_usd)}</span></div>
+    ${q.discount_usd ? `<div class="sum-line" style="color:var(--success)">
+      <span>${L("优惠","Discount")} (${esc(q.coupon_code)})</span><span>−${money(q.discount_usd)}</span></div>` : ""}
+    <div class="sum-line"><span>${L("运费","Shipping")} · ${shipName(q.shipping_method)}</span>
+      <span>${q.shipping_usd === 0 ? L("免运费","Free") : money(q.shipping_usd)}</span></div>
+    <div class="sum-line"><span>${L("关税/增值税","Duties & VAT")}</span>
+      <span>${q.shipping_method === "ddp" || q.country === "DE" || q.country === "FR" || q.country === "NL"
+        ? L("已含","Included") : L("到付可能产生","May apply")}</span></div>
+    <div class="sum-line sum-total"><span>${L("应付总额","Total")}</span>
+      <span>${moneyIn(q.total, q.currency)} <span class="small muted">${q.currency}</span></span></div>
+    <p class="small muted">${L(`预计 ${q.eta_days} 天左右送达 · 固定演示汇率 1 USD = ${q.fx_rate} ${q.currency}`,
+      `ETA ~${q.eta_days} days · fixed demo rate 1 USD = ${q.fx_rate} ${q.currency}`)}</p>`;
 }
-document.getElementById("form").onsubmit = async (e) => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
+function renderCheckout(app) {
+  const c = S.checkout, a = c.address;
+  const steps = [L("收货与配送","Address & shipping"), L("支付","Payment"),
+                 L("完成","Done")];
+  let main = "";
+  if (c.step === 1) {
+    main = `<div class="card">
+      <h3 style="margin-bottom:18px">${L("收货信息","Delivery address")}</h3>
+      <div class="grid2">
+        <div class="field"><label>${L("姓名","Full name")}</label>
+          <input id="ckName" value="${esc(a.name || S.user.name || "")}"></div>
+        <div class="field"><label>${L("国家/地区","Country")}</label>
+          <select id="ckCountry" onchange="S.checkout.country=this.value;refreshQuote().then(route)">
+            ${(S.meta?.countries || ["US"]).map(x =>
+              `<option ${x === c.country ? "selected" : ""}>${x}</option>`).join("")}
+          </select></div>
+      </div>
+      <div class="field"><label>${L("详细地址","Address")}</label>
+        <input id="ckAddr" value="${esc(a.address || "")}" placeholder="Street, building, unit"></div>
+      <div class="grid2">
+        <div class="field"><label>${L("城市","City")}</label>
+          <input id="ckCity" value="${esc(a.city || "")}"></div>
+        <div class="field"><label>${L("邮编","Postcode")}</label>
+          <input id="ckZip" value="${esc(a.zip || "")}"></div>
+      </div>
+      <h3 style="margin:22px 0 14px">${L("配送方式","Shipping method")}</h3>
+      ${(S.meta?.shipping_methods || []).map(m => `
+        <button class="radio-card ${c.shipping === m.code ? "on" : ""}"
+          onclick="S.checkout.shipping='${m.code}';refreshQuote().then(route)">
+          <span style="font-size:19px">${c.shipping === m.code ? "◉" : "○"}</span>
+          <span style="flex:1"><b>${shipName(m.code)}</b><br>
+            <span class="small muted">${L(m.days_zh, m.days_en)}</span></span>
+          <b>${m.code === "standard" && (S.cart?.subtotal_usd || 0) >= 100
+            ? L("免运费","Free") : money(m.fee_usd)}</b>
+        </button>`).join("")}
+      <h3 style="margin:22px 0 12px">${L("优惠券","Coupon")}</h3>
+      <div style="display:flex;gap:10px">
+        <input id="ckCoupon" value="${esc(c.coupon)}" placeholder="WELCOME10 / FREESHIP"
+          style="flex:1;padding:11px 14px;border:1px solid var(--line);border-radius:12px">
+        <button class="btn btn-ghost" onclick="applyCoupon()">${L("使用","Apply")}</button>
+      </div>
+      ${c.quoteError ? `<p class="small" style="color:var(--danger);margin-top:8px">${esc(c.quoteError)}</p>` : ""}
+      <button class="btn btn-dark" style="width:100%;margin-top:24px"
+        onclick="submitCheckout()">${L("提交订单，去支付","Place order & pay")} →</button>
+    </div>`;
+  } else if (c.step === 2 && c.order) {
+    const o = c.order;
+    main = `<div class="card">
+      <h3 style="margin-bottom:8px">${L("模拟支付","Mock payment")}</h3>
+      <p class="muted small" style="margin-bottom:18px">${L(
+        `订单 ${o.order_id} 已创建，应付 ${moneyIn(o.total_amount, o.currency)}。这是演示支付，不会真实扣款；请选择模拟结果。`,
+        `Order ${o.order_id} created, total ${moneyIn(o.total_amount, o.currency)}. Demo payment only — choose a simulated outcome.`)}</p>
+      <div class="field"><label>${L("卡号（演示）","Card number (demo)")}</label>
+        <input value="4242 4242 4242 4242" disabled></div>
+      <div style="display:grid;gap:11px;margin-top:8px">
+        <button class="btn btn-accent" onclick="payOrder('success')">✓ ${L("支付成功","Pay successfully")}</button>
+        <button class="btn btn-ghost" onclick="payOrder('failure')">${L("模拟支付失败","Simulate failure")}</button>
+        <button class="btn btn-ghost" onclick="payOrder('cancel')">${L("取消支付","Cancel payment")}</button>
+      </div></div>`;
+  }
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">${L("结算","Checkout")}</div>
+      <h1>${L("确认订单","Checkout")}</h1></div>
+    <div class="steps">${steps.map((s, i) =>
+      `<div class="step ${c.step === i + 1 ? "on" : c.step > i + 1 ? "done" : ""}">
+        ${i + 1}. ${s}</div>`).join("")}</div>
+    <div class="checkout-layout">
+      <div>${main}</div>
+      <div class="card"><h3 style="margin-bottom:14px">${L("订单摘要","Order summary")}</h3>
+        ${cartLinesHtml(S.cart || {items:[]})}
+        <div style="margin-top:14px">${summaryHtml(c.quote)}</div>
+      </div>
+    </div></div>`;
+}
+async function applyCoupon() {
+  S.checkout.coupon = document.getElementById("ckCoupon").value.trim().toUpperCase();
+  await refreshQuote();
+  toast(S.checkout.quoteError || L("优惠券已应用","Coupon applied"));
+  route();
+}
+async function submitCheckout() {
+  const c = S.checkout;
+  c.address = {name: document.getElementById("ckName").value,
+    address: document.getElementById("ckAddr").value,
+    city: document.getElementById("ckCity").value,
+    zip: document.getElementById("ckZip").value, country: c.country};
+  if (!c.address.name || !c.address.address || !c.address.city) {
+    toast(L("请填写姓名、地址和城市","Please fill name, address and city")); return;
+  }
+  try {
+    c.order = await post("/api/checkout", {
+      address: c.address, shipping_method: c.shipping,
+      coupon_code: c.coupon || null, currency: S.currency, country: c.country});
+    c.step = 2; await refreshCart(); route(); scrollTo(0, 0);
+  } catch (e) { toast(e.message); }
+}
+async function payOrder(outcome) {
+  const o = S.checkout.order;
+  try {
+    const updated = await post(`/api/orders/${o.order_id}/pay`, {outcome});
+    S.checkout.order = updated;
+    if (outcome === "success") {
+      S.checkout = {step:1, shipping:"standard", coupon:"", country:"US",
+                    address:{}, order:null, quote:null};
+      location.hash = "#/confirmation/" + o.order_id;
+    } else {
+      toast(outcome === "failure"
+        ? L("支付失败，订单保留待支付，可重试","Payment failed; order kept for retry")
+        : L("已取消支付，订单保留待支付","Payment cancelled; order kept unpaid"));
+      route();
+    }
+  } catch (e) { toast(e.message); }
+}
+async function viewConfirmation(app, orderId) {
+  const o = await api("/api/orders/" + orderId);
+  S.pageCtx = {page_type:"order", order_id:o.order_id};
+  app.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="empty" style="padding-bottom:10px">
+      <div class="big">🎉</div>
+      <h1 style="font-size:36px">${L("下单成功！","Order confirmed!")}</h1>
+      <p class="muted" style="margin-top:12px">${L(
+        `订单 ${o.order_id} 已支付 ${moneyIn(o.total_amount, o.currency)}，仓库正在打包，预计 ${o.logistics?.eta || ""} 送达。`,
+        `Order ${o.order_id} paid ${moneyIn(o.total_amount, o.currency)}; packing now, ETA ${o.logistics?.eta || ""}.`)}</p>
+    </div>
+    <div class="card">${orderItemsHtml(o)}
+      <div class="sum-line sum-total"><span>${L("实付","Paid")}</span>
+        <span>${moneyIn(o.total_amount, o.currency)} ${o.currency}</span></div></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin:26px 0;flex-wrap:wrap">
+      <a class="btn btn-dark" href="#/order/${o.order_id}">${L("查看订单与物流","Track order")}</a>
+      <button class="btn btn-accent" onclick="toggleAI(true);sendAI('${L("帮我查一下这个订单的物流","Track my order")}')">
+        ✦ ${L("让 AI 查物流","Ask AI to track it")}</button>
+      <a class="btn btn-ghost" href="#/shop">${L("继续购物","Continue shopping")}</a>
+    </div></div>`;
+}
+/* ============ orders ============ */
+const STATUS_LABEL = {
+  pending_payment:["待支付","Pending payment","warn"], processing:["备货中","Processing",""],
+  shipped:["已发货","Shipped",""], in_transit:["运输中","In transit",""],
+  customs:["清关中","In customs","warn"], out_for_delivery:["派送中","Out for delivery",""],
+  delivered:["已签收","Delivered","ok"], cancelled:["已取消","Cancelled","bad"],
+  preparing:["打包中","Preparing",""], open:["待处理","Open","warn"],
+  approved:["已批准","Approved","ok"], refunded:["已退款","Refunded","ok"],
+  rejected:["已拒绝","Rejected","bad"], handled:["已处理","Handled","ok"],
+};
+function statusPill(status) {
+  const s = STATUS_LABEL[status] || [status, status, ""];
+  return `<span class="status-pill ${s[2]}">${L(s[0], s[1])}</span>`;
+}
+function orderItemsHtml(o) {
+  return (o.items_detail || []).map(i => `<div class="cart-line">
+    <div class="thumb">${art(i)}</div>
+    <div style="flex:1"><b style="font-size:14.5px">${esc(L(i.name_zh, i.name_en))}</b>
+      <div class="small muted">${esc(L(i.variant_label_zh, i.variant_label_en))} × ${i.qty}</div></div>
+    <b>${money(i.unit_price_usd * i.qty)}</b></div>`).join("")
+    || `<p class="muted">${esc(o.items || "")}</p>`;
+}
+async function viewOrders(app) {
+  S.pageCtx = {page_type:"orders"};
+  if (!S.user) { location.hash = "#/login"; return; }
+  const {orders} = await api("/api/orders");
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">${L("账户","Account")}</div>
+      <h1>${L("我的订单","My orders")}</h1>
+      <p class="muted" style="margin-top:8px">${esc(S.user.email)}
+        · <a href="#/aftersales" style="color:var(--accent)">${L("售后进度","After-sales")}</a>
+        · <a href="#" onclick="logout();return false" style="color:var(--accent)">${L("退出登录","Sign out")}</a></p></div>
+    <div style="margin:28px 0 10px">${orders.length ? orders.map(o => `
+      <div class="order-card" onclick="location.hash='#/order/${o.order_id}'">
+        <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+          <b>${o.order_id}</b>${statusPill(o.status)}
+          <span class="muted small">${o.created_at} · ${o.country}</span>
+          <b>${moneyIn(o.total_amount ?? o.total_usd, o.currency)} ${o.currency}</b>
+        </div>
+        <div class="small muted" style="margin-top:8px">${esc(o.items || "")}
+          ${o.logistics?.eta ? ` · ETA ${o.logistics.eta}` : ""}</div>
+      </div>`).join("")
+      : `<div class="empty"><div class="big">📦</div>${L("还没有订单","No orders yet")}</div>`}
+    </div></div>`;
+}
+async function viewOrderDetail(app, orderId) {
+  const o = await api("/api/orders/" + orderId);
+  S.pageCtx = {page_type:"order", order_id:o.order_id};
+  const events = [...(o.events || [])].reverse();
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">${L("订单详情","Order detail")}</div>
+      <h1>${o.order_id} ${statusPill(o.status)}</h1>
+      <p class="muted" style="margin-top:8px">${o.created_at} · ${o.country}
+        · ${moneyIn(o.total_amount ?? o.total_usd, o.currency)} ${o.currency}
+        ${o.coupon_code ? "· " + esc(o.coupon_code) : ""}</p></div>
+    <div class="checkout-layout" style="margin-top:26px">
+      <div>
+        <div class="card"><h3 style="margin-bottom:8px">${L("商品","Items")}</h3>
+          ${orderItemsHtml(o)}
+          <div class="sum-line"><span>${L("小计","Subtotal")}</span><span>${money(o.subtotal_usd ?? o.total_usd)}</span></div>
+          ${o.discount_usd ? `<div class="sum-line" style="color:var(--success)"><span>${L("优惠","Discount")}</span><span>−${money(o.discount_usd)}</span></div>` : ""}
+          <div class="sum-line"><span>${L("运费","Shipping")}</span><span>${o.shipping_usd ? money(o.shipping_usd) : L("免运费","Free")}</span></div>
+          <div class="sum-line sum-total"><span>${L("总额","Total")}</span>
+            <span>${moneyIn(o.total_amount ?? o.total_usd, o.currency)} ${o.currency}</span></div>
+          ${o.payment_status !== "paid" ? `<button class="btn btn-accent" style="width:100%;margin-top:16px"
+            onclick="repay('${o.order_id}')">${L("完成支付（模拟）","Complete payment (mock)")}</button>` : ""}
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>${L("申请售后","Request after-sales")}</h3>
+          <p class="small muted" style="margin:8px 0 14px">${L(
+            "也可以直接对右下角 AI 客服说“请帮我退货”，它已识别当前订单。",
+            "Or tell the AI assistant “please help me return this” — it already knows this order.")}</p>
+          <div class="grid2">
+            <div class="field"><label>${L("类型","Type")}</label>
+              <select id="asType"><option value="return">${L("退货退款","Return & refund")}</option>
+                <option value="refund">${L("仅退款","Refund only")}</option>
+                <option value="exchange">${L("换货","Exchange")}</option></select></div>
+            <div class="field"><label>${L("原因","Reason")}</label>
+              <input id="asReason" placeholder="${L("如：商品破损","e.g. arrived damaged")}"></div>
+          </div>
+          <button class="btn btn-dark" onclick="submitAftersales('${o.order_id}')">
+            ${L("提交售后申请","Submit request")}</button>
+          ${(o.tickets || []).length ? `<div style="margin-top:18px">
+            ${o.tickets.map(ticketHtml).join("")}</div>` : ""}
+        </div>
+      </div>
+      <div class="card">
+        <h3>${L("物流跟踪","Tracking")}</h3>
+        ${o.logistics ? `<p class="small muted" style="margin:10px 0">
+          ${esc(o.logistics.carrier || L("待分配承运商","Carrier pending"))}
+          ${o.logistics.tracking_no ? "· " + esc(o.logistics.tracking_no) : ""}
+          · ETA ${esc(o.logistics.eta || "-")}</p>` : ""}
+        <div class="timeline">${events.length ? events.map((e, i) => `
+          <div class="tl-item ${i === 0 ? "latest" : ""}">
+            <b>${esc(L(e.note_zh, e.note_en))}</b>
+            <div class="small muted">${esc(e.location)} · ${esc(e.created_at)} · ${esc(e.status)}</div>
+          </div>`).join("") : `<p class="muted">${L("暂无物流信息","No tracking yet")}</p>`}</div>
+        <button class="btn btn-accent" style="width:100%;margin-top:16px"
+          onclick="toggleAI(true);sendAI('${L("帮我查一下这个订单的物流","Track my order")}')">
+          ✦ ${L("让 AI 查物流","Ask AI to track")}</button>
+      </div>
+    </div></div>`;
+}
+async function repay(orderId) {
+  await post(`/api/orders/${orderId}/pay`, {outcome:"success"});
+  toast(L("支付成功","Payment succeeded")); route();
+}
+async function submitAftersales(orderId) {
+  try {
+    await post(`/api/orders/${orderId}/aftersales`, {
+      type: document.getElementById("asType").value,
+      reason: document.getElementById("asReason").value});
+    toast(L("售后申请已提交","After-sales request submitted")); route();
+  } catch (e) { toast(e.message); }
+}
+function ticketHtml(t) {
+  return `<div style="border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:11px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <b>${t.ticket_id}</b>${statusPill(t.status)}
+      <span class="small muted">${esc(t.type)} · ${esc(t.order_id || "")} · ${esc((t.created_at || "").slice(0,10))}</span></div>
+    <p class="small" style="margin-top:7px">${esc(t.reason || "")}</p>
+    ${t.refund_amount_usd ? `<p class="small" style="color:var(--success)">${L("退款金额","Refund")}: ${money(t.refund_amount_usd)}</p>` : ""}
+    ${t.admin_note ? `<p class="small muted">${L("客服备注","Support note")}: ${esc(t.admin_note)}</p>` : ""}
+  </div>`;
+}
+async function viewAftersales(app) {
+  S.pageCtx = {page_type:"aftersales"};
+  if (!S.user) { location.hash = "#/login"; return; }
+  const {tickets} = await api("/api/aftersales");
+  app.innerHTML = `<div class="wrap" style="max-width:860px">
+    <div class="page-head"><div class="eyebrow">${L("售后","After-sales")}</div>
+      <h1>${L("售后进度","After-sales progress")}</h1></div>
+    <div style="margin:26px 0">${tickets.length ? tickets.map(ticketHtml).join("")
+      : `<div class="empty"><div class="big">↩️</div>${L("暂无售后工单","No after-sales tickets")}</div>`}</div></div>`;
+}
+/* ============ admin ============ */
+async function viewAdmin(app) {
+  S.pageCtx = {page_type:"admin"};
+  if (!S.user || S.user.role !== "admin") {
+    app.innerHTML = `<div class="wrap"><div class="empty"><div class="big">🔐</div>
+      <h2>${L("后台需要管理员登录","Admin login required")}</h2>
+      <p style="margin:12px 0 22px">admin@kubays.example / admin1234</p>
+      <a class="btn btn-dark" href="#/login">${L("去登录","Sign in")}</a></div></div>`;
+    return;
+  }
+  const tabs = [["dashboard",L("概览","Dashboard")],["products",L("商品","Products")],
+    ["orders",L("订单与物流","Orders & logistics")],
+    ["tickets",L("售后工单","Tickets")],["handoffs",L("人工转接","Handoffs")]];
+  let body = "";
+  if (S.adminTab === "dashboard") {
+    const d = await api("/api/admin/dashboard");
+    body = `<div class="stat-grid">
+      ${[[d.products,L("商品","Products")],[d.orders,L("订单","Orders")],
+         [money(d.sales_usd),L("已支付销售额","Paid sales")],
+         [d.open_tickets + " / " + d.open_handoffs,L("待处理工单 / 转接","Open tickets / handoffs")]]
+        .map(([v,t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("")}
+      </div>
+      <div class="card" style="margin-top:18px"><h3>${L("演示动线","Demo flow")}</h3>
+      <p class="muted" style="margin-top:10px">${L(
+        "顾客在商城下单 → AI 客服查物流 → 顾客申请退货（AI 需人工审核确认）→ 工单出现在这里 → 管理员批准退款 → 顾客售后页同步更新。",
+        "Customer orders → AI tracks shipment → return request (human approval) → ticket appears here → admin approves refund → customer page updates.")}</p></div>`;
+  } else if (S.adminTab === "products") {
+    const {products} = await api("/api/admin/products");
+    body = `<div class="card" style="margin-bottom:18px"><h3>${L("新建商品","New product")}</h3>
+      <div class="grid2" style="margin-top:16px">
+        <div class="field"><label>${L("中文名","Name (zh)")}</label><input id="npZh"></div>
+        <div class="field"><label>${L("英文名","Name (en)")}</label><input id="npEn"></div>
+        <div class="field"><label>${L("价格 USD","Price USD")}</label><input id="npPrice" type="number" step="0.01" value="49.99"></div>
+        <div class="field"><label>${L("库存","Stock")}</label><input id="npStock" type="number" value="100"></div>
+        <div class="field"><label>${L("品类","Category")}</label><select id="npCat">
+          ${(S.meta?.categories || []).map(c => `<option value="${c.slug}">${esc(L(c.name_zh,c.name_en))}</option>`).join("")}</select></div>
+      </div>
+      <button class="btn btn-dark btn-sm" onclick="adminCreateProduct()">${L("创建并上架","Create & publish")}</button></div>
+      <div class="tbl-wrap"><table class="tbl"><tr><th>SKU</th><th>${L("商品","Product")}</th>
+        <th>${L("价格","Price")}</th><th>${L("库存","Stock")}</th><th>${L("状态","Status")}</th><th></th></tr>
+        ${products.map(p => `<tr><td>${p.sku}</td><td><b>${esc(pname(p))}</b>
+          <div class="small muted">${esc(catName(p.category))}</div></td>
+          <td><input id="price-${p.sku}" type="number" step="0.01" value="${p.price_usd}"
+            style="width:90px;padding:7px;border:1px solid var(--line);border-radius:9px"></td>
+          <td><input id="stock-${p.sku}" type="number" value="${p.stock}"
+            style="width:76px;padding:7px;border:1px solid var(--line);border-radius:9px"></td>
+          <td>${p.active ? statusPill("approved") : statusPill("cancelled")}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-ghost btn-sm" onclick="adminSaveProduct('${p.sku}')">${L("保存","Save")}</button>
+            <button class="btn btn-ghost btn-sm" onclick="adminToggleProduct('${p.sku}',${p.active ? 0 : 1})">
+              ${p.active ? L("下架","Unpublish") : L("上架","Publish")}</button></td></tr>`).join("")}
+      </table></div>`;
+  } else if (S.adminTab === "orders") {
+    const {orders} = await api("/api/admin/orders");
+    const statuses = ["processing","shipped","in_transit","customs",
+                      "out_for_delivery","delivered","cancelled"];
+    body = `<div class="tbl-wrap"><table class="tbl"><tr><th>${L("订单","Order")}</th>
+      <th>${L("顾客","Customer")}</th><th>${L("金额","Total")}</th>
+      <th>${L("状态","Status")}</th><th>${L("物流","Logistics")}</th><th></th></tr>
+      ${orders.map(o => `<tr><td><b>${o.order_id}</b><div class="small muted">${o.created_at} · ${o.country}</div></td>
+        <td>${esc(o.email || o.user_id)}</td>
+        <td>${moneyIn(o.total_amount ?? o.total_usd, o.currency)} ${o.currency}</td>
+        <td>${statusPill(o.status)}</td>
+        <td class="small">${esc(o.logistics?.location || "-")}<br>${esc(o.logistics?.tracking_no || "")}</td>
+        <td style="white-space:nowrap"><select id="st-${o.order_id}" class="select-mini">
+            ${statuses.map(s => `<option value="${s}" ${s === o.status ? "selected" : ""}>${L(STATUS_LABEL[s][0], STATUS_LABEL[s][1])}</option>`).join("")}
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="adminOrderStatus('${o.order_id}')">${L("更新","Update")}</button></td></tr>`).join("")}
+      </table></div>`;
+  } else if (S.adminTab === "tickets") {
+    const {tickets} = await api("/api/admin/tickets");
+    body = tickets.length ? tickets.map(t => `<div class="card" style="margin-bottom:13px">
+      ${ticketHtml(t)}
+      <div class="small muted">${esc(t.email || t.user_id)}</div>
+      ${t.status === "open" ? `<div style="display:flex;gap:10px;margin-top:13px;flex-wrap:wrap">
+        <input id="note-${t.ticket_id}" placeholder="${L("处理备注","Note")}"
+          style="flex:1;min-width:180px;padding:10px 13px;border:1px solid var(--line);border-radius:11px">
+        <button class="btn btn-accent btn-sm" onclick="adminTicket('${t.ticket_id}',true)">
+          ${L("批准（模拟退款）","Approve (mock refund)")}</button>
+        <button class="btn btn-ghost btn-sm" onclick="adminTicket('${t.ticket_id}',false)">
+          ${L("拒绝","Reject")}</button></div>` : ""}
+    </div>`).join("") : `<div class="empty">${L("暂无工单","No tickets")}</div>`;
+  } else if (S.adminTab === "handoffs") {
+    const {handoffs} = await api("/api/admin/handoffs");
+    body = handoffs.length ? handoffs.map(h => `<div class="card" style="margin-bottom:13px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <b>${h.handoff_id}</b>${statusPill(h.status)}
+        <span class="small muted">${esc(h.user_id)} · ${esc(h.intent)} · ${esc((h.created_at||"").slice(0,16))}</span></div>
+      <p class="small" style="margin-top:9px">${esc(h.summary)}</p>
+      ${h.status === "open" ? `<button class="btn btn-dark btn-sm" style="margin-top:13px"
+        onclick="adminHandoff('${h.handoff_id}')">${L("标记已处理","Mark handled")}</button>` : ""}
+    </div>`).join("") : `<div class="empty">${L("暂无人工转接","No handoffs")}</div>`;
+  }
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow">NOVA Admin</div>
+      <h1>${L("运营后台","Admin console")}</h1></div>
+    <div class="tabs">${tabs.map(([v,t]) =>
+      `<button class="chip ${S.adminTab === v ? "on" : ""}"
+        onclick="S.adminTab='${v}';route()">${t}</button>`).join("")}</div>
+    <div style="padding-bottom:26px">${body}</div></div>`;
+}
+async function adminCreateProduct() {
+  try {
+    await post("/api/admin/products", {
+      name_zh: document.getElementById("npZh").value,
+      name_en: document.getElementById("npEn").value,
+      price_usd: Number(document.getElementById("npPrice").value),
+      stock: Number(document.getElementById("npStock").value),
+      category: document.getElementById("npCat").value});
+    toast(L("商品已创建","Product created")); route();
+  } catch (e) { toast(e.message); }
+}
+async function adminSaveProduct(sku) {
+  await api("/api/admin/products/" + sku, {method:"PATCH", body: JSON.stringify({
+    price_usd: Number(document.getElementById("price-" + sku).value),
+    stock: Number(document.getElementById("stock-" + sku).value)})});
+  toast(L("已保存","Saved")); route();
+}
+async function adminToggleProduct(sku, active) {
+  await api("/api/admin/products/" + sku,
+    {method:"PATCH", body: JSON.stringify({active})});
+  route();
+}
+async function adminOrderStatus(orderId) {
+  const status = document.getElementById("st-" + orderId).value;
+  await api(`/api/admin/orders/${orderId}/status`,
+    {method:"PATCH", body: JSON.stringify({status})});
+  toast(L("订单状态已更新","Order updated")); route();
+}
+async function adminTicket(ticketId, approve) {
+  const note = document.getElementById("note-" + ticketId)?.value || "";
+  await post(`/api/admin/tickets/${ticketId}/${approve ? "approve" : "reject"}`,
+             {note});
+  toast(approve ? L("已批准并模拟退款","Approved with mock refund")
+                : L("已拒绝","Rejected"));
+  route();
+}
+async function adminHandoff(handoffId) {
+  await post(`/api/admin/handoffs/${handoffId}/handle`, {note:"handled in demo"});
+  route();
+}
+/* ============ AI assistant widget ============ */
+const AI = {
+  thread: localStorage.getItem("kubays_thread") ||
+    ("web-" + Math.random().toString(36).slice(2, 12)),
+  msgs: JSON.parse(localStorage.getItem("nova_chat_msgs") || "[]"),
+  pending: false,
+};
+localStorage.setItem("kubays_thread", AI.thread);
+function renderAIChrome() {
+  document.getElementById("aiFabText").textContent = L("AI 客服","AI Support");
+  document.getElementById("aiTitle").textContent =
+    L("KUBAY'S AI 客服助手","KUBAY'S AI Assistant");
+  document.getElementById("aiSub").textContent = L(
+    "多智能体 · 商品 / 订单 / 物流 / 售后","Multi-agent · products / orders / tracking / returns");
+  document.getElementById("aiInput").placeholder =
+    L("问问订单、物流、退货…","Ask about orders, tracking, returns…");
+  document.getElementById("aiApproveBtn").textContent = L("✓ 批准执行","✓ Approve");
+  document.getElementById("aiRejectBtn").textContent = L("✕ 取消","✕ Cancel");
+  renderAISuggest(); renderAICtx();
+}
+function suggestions() {
+  const t = S.pageCtx.page_type;
+  if (t === "product") return [
+    L("这款产品有什么特点？","Tell me about this product"),
+    L("配送要多久？运费多少？","Delivery time and shipping fee?"),
+    L("退货政策是什么？","What is the return policy?")];
+  if (t === "order" || t === "confirmation") return [
+    L("帮我查一下这个订单的物流","Track my order"),
+    L("请帮我退货","Please help me return this"),
+    L("退款多久到账？","How long do refunds take?")];
+  if (t === "cart" || t === "checkout") return [
+    L("运费怎么算？怎么免邮？","Shipping fee and free shipping?"),
+    L("有什么优惠券可以用？","Any coupons I can use?"),
+    L("多久能送到？","How long is delivery?")];
+  return [L("128x 和 512x 稀释有什么区别？","128x vs 512x dilution?"),
+          L("查一下订单 ORD-1001 的物流","Track order ORD-1001"),
+          L("退货期限是多久？","What is the return window?"),
+          L("转人工客服","Talk to a human agent")];
+}
+function renderAISuggest() {
+  document.getElementById("aiSuggest").innerHTML = suggestions().map(q =>
+    `<button onclick="sendAI(this.textContent)">${esc(q)}</button>`).join("");
+}
+function renderAICtx() {
+  const el = document.getElementById("aiCtx");
+  const c = S.pageCtx || {};
+  let text = "";
+  if (c.page_type === "product" && S.detail)
+    text = L(`已识别当前商品：${pname(S.detail)}`,`Viewing: ${pname(S.detail)}`);
+  else if ((c.page_type === "order" || c.page_type === "confirmation") && c.order_id)
+    text = L(`已识别当前订单：${c.order_id}`,`Current order: ${c.order_id}`);
+  else if (c.page_type === "cart" || c.page_type === "checkout")
+    text = L(`已识别购物车：${S.cart?.count || 0} 件商品`,
+             `Cart context: ${S.cart?.count || 0} item(s)`);
+  el.textContent = text ? "✦ " + text : "";
+  el.classList.toggle("show", !!text);
+  renderAISuggest();
+}
+function toggleAI(open) {
+  const panel = document.getElementById("aiPanel");
+  const willOpen = open !== undefined ? open : !panel.classList.contains("open");
+  panel.classList.toggle("open", willOpen);
+  if (willOpen) {
+    renderAIChrome(); renderAIMsgs();
+    if (!AI.msgs.length) pushAI("bot", L(
+      "你好，我是 KUBAY'S 的 AI 客服助手。可以帮你咨询除臭浓缩液的稀释用法、查询订单与物流、办理退货退款；涉及退款等操作会先请你确认。",
+      "Hi, I'm KUBAY'S AI assistant. Ask me about dilution, orders, tracking and returns — refunds always ask for your confirmation first."));
+    document.getElementById("aiInput").focus();
+  }
+}
+function pushAI(role, text, extra = {}) {
+  AI.msgs.push({role, text, ...extra});
+  AI.msgs = AI.msgs.slice(-40);
+  localStorage.setItem("nova_chat_msgs", JSON.stringify(AI.msgs));
+  renderAIMsgs();
+}
+function renderAIMsgs() {
+  const box = document.getElementById("aiMsgs");
+  box.innerHTML = AI.msgs.map(m => `<div class="msg ${m.role}">${esc(m.text)}
+    ${m.citations?.length ? `<span class="cite">${L("来源","Sources")}: ${
+      m.citations.map(c => esc(c.id)).join(" · ")}</span>` : ""}
+    ${m.trace?.length ? `<span class="trace">${esc(m.trace.join(" → "))}</span>` : ""}
+  </div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+function currentPageContext() {
+  const c = {...S.pageCtx, locale: S.lang, currency: S.currency,
+             country: S.checkout.country || "US"};
+  if ((c.page_type === "cart" || c.page_type === "checkout") && S.cart)
+    c.cart = {items: S.cart.items.map(i => ({variant_id:i.variant_id, qty:i.qty}))};
+  return c;
+}
+async function sendAI(text) {
+  const input = document.getElementById("aiInput");
+  const message = (text || input.value || "").trim();
+  if (!message) return;
   input.value = "";
-  addMsg(text, "user");
-  const r = await fetch("/chat", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: text, user_id: "user-1001", thread_id: threadId }),
-  });
-  renderResult(await r.json());
-};
+  toggleAI(true);
+  pushAI("me", message);
+  const box = document.getElementById("aiMsgs");
+  box.insertAdjacentHTML("beforeend",
+    `<div class="msg bot" id="aiTyping"><span class="typing"><i></i><i></i><i></i></span></div>`);
+  box.scrollTop = box.scrollHeight;
+  try {
+    const r = await post("/chat", {message, thread_id: AI.thread,
+      user_id: S.user?.user_id || "guest-web",
+      page_context: currentPageContext()});
+    document.getElementById("aiTyping")?.remove();
+    pushAI("bot", r.answer, {citations: r.citations, trace: r.trace});
+    document.getElementById("aiApprove").classList.toggle(
+      "show", r.status === "pending_approval");
+  } catch (e) {
+    document.getElementById("aiTyping")?.remove();
+    pushAI("bot", L("抱歉，服务暂时不可用，请稍后再试。","Sorry, service unavailable."));
+  }
+}
+async function resumeAI(approved) {
+  document.getElementById("aiApprove").classList.remove("show");
+  try {
+    const r = await post("/chat/resume",
+      {thread_id: AI.thread, approved});
+    pushAI("bot", r.answer, {citations: r.citations, trace: r.trace});
+    if (["orders","order","aftersales","admin"].includes(S.route.name)) route();
+  } catch (e) { toast(e.message); }
+}
+/* ============ router / init ============ */
+async function route() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [name, arg] = hash.split("/");
+  S.route = {name: name || "home", arg};
+  const app = document.getElementById("app");
+  window.scrollTo(0, 0);
+  try {
+    if (!name) await viewHome(app);
+    else if (name === "shop") await viewShop(app);
+    else if (name === "product") await viewProduct(app, arg);
+    else if (name === "cart") await viewCart(app);
+    else if (name === "checkout") await viewCheckout(app);
+    else if (name === "confirmation") await viewConfirmation(app, arg);
+    else if (name === "login" || name === "register") viewAuth(app, name);
+    else if (name === "orders") await viewOrders(app);
+    else if (name === "order") await viewOrderDetail(app, arg);
+    else if (name === "aftersales") await viewAftersales(app);
+    else if (name === "admin") await viewAdmin(app);
+    else await viewHome(app);
+  } catch (e) {
+    app.innerHTML = `<div class="wrap"><div class="empty"><div class="big">⚠</div>
+      ${esc(e.message)}<br><br><a class="btn btn-dark" href="#/">${L("回首页","Home")}</a></div></div>`;
+  }
+  renderAICtx();
+}
+async function init() {
+  S.meta = await api("/api/store/meta").catch(() => null);
+  if (S.meta) for (const c of S.meta.currencies) RATES[c.code] = c.rate_from_usd;
+  S.user = (await api("/api/auth/me").catch(() => ({}))).user || null;
+  renderChrome(); renderAIChrome();
+  await refreshCart().catch(() => {});
+  await route();
+}
+window.addEventListener("hashchange", route);
+init();
 </script>
 </body>
 </html>

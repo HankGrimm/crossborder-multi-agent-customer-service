@@ -72,6 +72,23 @@ _TOPICS = [
      "Privacy and data", "We only collect data needed for orders and support and never sell personal data. You can export or delete your data in account settings.", "隐私 数据 privacy data delete"),
     ("account-security", "account", "账户安全", "建议开启两步验证并使用独立密码；客服不会以任何理由索要密码或短信验证码。",
      "Account security", "Enable two-factor authentication and use a unique password. Support will never ask for your password or SMS verification code.", "账户 安全 密码 account security password"),
+    # --- KUBAY'S PET ODOR RESET product knowledge (owner product facts) ---
+    ("dilution-128", "product", "128x 强效稀释", "强效除臭用 128x 稀释：量取 4ml 原液（量杯盖顶线）入喷雾瓶，加水至 500ml，摇匀后喷洒异味区域。建议使用过滤水或纯净水。",
+     "128x strong dilution", "For strong odor, dilute 128x: measure 4ml of concentrate (top line of the cap) into the spray bottle, add water to 500ml, shake and spray the odor area. Filtered or purified water is recommended.", "128x 稀释 强效 4ml 500ml dilution strong"),
+    ("dilution-512", "product", "512x 日常稀释与用法", "日常维护用 512x 稀释：量取 2ml 原液（量杯盖底线），加水至 1000ml。用法四步：摇匀原液、量取入盖、加水稀释、摇匀后喷洒异味区域。稀释液建议 24 小时内用完。",
+     "512x daily dilution & how to use", "For daily care, dilute 512x: 2ml of concentrate (bottom cap line) plus water to 1000ml. Steps: shake concentrate, measure into cap, add water, shake and spray odor areas. Use diluted mix within 24 hours.", "512x 稀释 日常 2ml 1000ml 用法 dilution daily how to use"),
+    ("odor-surfaces", "product", "适用表面与场景", "适用于猫砂盆区域、狗尿味、宠物窝、地毯、地板、沙发织物与车内；织物家具不褪色（color-safe），无氧化剂无漂白。喷洒异味源头而非只喷空气。",
+     "Surfaces and use cases", "For litter box areas, dog urine odor, pet beds, carpets, floors, upholstery and car interiors. Color-safe on fabrics and furniture, no oxidizers or bleach. Spray the odor source, not just the air.", "适用 表面 猫砂盆 地毯 地板 宠物窝 surfaces litter carpet floor"),
+    ("pet-safety", "product", "宠物与儿童安全", "配方低香、无刺激化学品、无人工香精，宠物、儿童与家居安全。分子级分解异味，治源头不掩盖。敏感个体建议先小面积试用并保持通风。",
+     "Pet and kid safety", "Low-scent formula with no harsh chemicals or artificial fragrance; safe for pets, kids and home. Breaks down odors at the molecular level. For sensitive individuals, patch-test first and ventilate.", "宠物 安全 儿童 低香 无刺激 pet safe kids low scent"),
+    ("ingredients", "product", "成分说明", "主要成分：去离子水、非离子表面活性剂、生物酶复合物（bio-enzyme blend）、过氧化氢酶（catalase）、葡萄糖氧化酶（glucose oxidase）。",
+     "Ingredients", "Key ingredients: deionized water, non-ionic surfactants, bio-enzyme blend, catalase and glucose oxidase.", "成分 生物酶 过氧化氢酶 葡萄糖氧化酶 ingredients enzyme catalase"),
+    ("fine-mist-tips", "product", "细雾喷洒技巧", "套装喷雾瓶为扳机式连续细雾喷头，雾细非高压水柱，覆盖均匀。喷洒时距表面约 20-30cm 均匀扫过，异味重的区域可重点喷洒源头并停留片刻再擦拭或自然干。",
+     "Fine-mist spraying tips", "The kit's trigger sprayer makes a continuous fine mist, not a harsh jet. Spray evenly from about 20-30cm, focus on the odor source for strong smells, let it sit briefly, then wipe or air-dry.", "细雾 喷洒 技巧 喷头 mist spray tips nozzle"),
+    ("concentrate-value", "product", "一瓶能用多久", "净含量 6.76 fl oz（200ml）浓缩液，按日常稀释用量一瓶约可用 3 个月（品牌宣传口径）；普通 32oz 即用型喷雾约用 3 周（品牌对比口径）。",
+     "How long one bottle lasts", "The 6.76 fl oz (200ml) concentrate lasts about 3 months at daily dilution (brand claim), versus about 3 weeks for a typical 32oz ready-to-use spray (brand comparison).", "一瓶 用多久 三个月 200ml how long lasts months"),
+    ("diluted-storage", "product", "稀释液保存", "稀释液建议使用过滤水或纯净水调配，并在 24 小时内用完以保证效果；原液请置于阴凉处并远离儿童。",
+     "Storing diluted mix", "Mix with filtered or purified water and use within 24 hours for best effect. Store concentrate in a cool place away from children.", "保存 24小时 稀释液 storage diluted 24 hours"),
 ]
 
 
