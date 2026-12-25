@@ -891,6 +891,56 @@ header.nav .wrap{padding:0 6px 0 16px;box-shadow:4px 4px 0 var(--ink)}
   .cloud-a,.cloud-b,.cloud-c,.sun-halo,.leaf-sway,.drop-float,.paw-pulse{animation:none}
   .mana-hero .landscape-wrap{transition:none}
 }
+
+/* ===== v6: MANA story segment — blank -> nozzle peek -> question -> rise
+   -> press/mist -> fan cards. Bottle never enters the title safe zone.
+   Layers: story-bg z0 < bottle canvas z61 < question z63 < cards z64 < nav z95.
+   Section/pin carry NO z-index (no stacking context) so DOM text/cards can
+   sit above the fixed canvas while the background stays below it. ===== */
+.story{height:600vh;position:relative;background:#fef7e6}
+.story-pin{position:sticky;top:0;height:100svh;overflow:hidden;z-index:68}
+.story-bg{display:none}/* bg colour lives on .story (below canvas) */
+.story-q{position:absolute;left:0;right:0;top:16%;z-index:63;text-align:center;
+  color:#0e0e0e;pointer-events:none;padding:0 20px;will-change:transform,opacity}
+.q-line{font-size:clamp(42px,5.4vw,78px);font-weight:450;letter-spacing:-.025em;
+  line-height:1.14;opacity:0;will-change:transform,opacity}
+.q-sub{margin-top:30px;font-size:clamp(15px,1.35vw,20px);opacity:0;
+  will-change:transform,opacity}
+.story-h{position:absolute;top:6.5%;left:0;right:0;z-index:63;text-align:center;
+  color:var(--cream);font-family:var(--display);text-transform:uppercase;
+  font-size:clamp(34px,4vw,60px);line-height:1.04;letter-spacing:-.02em;
+  opacity:0;pointer-events:none;padding:0 16px;will-change:transform,opacity}
+.fan{position:absolute;inset:0;z-index:64;pointer-events:none}
+.fan-card{position:absolute;left:50%;top:69%;width:220px;height:280px;min-height:0;
+  margin:0;padding:24px 20px;opacity:0;transform-origin:50% 125%;
+  will-change:transform,opacity;pointer-events:auto}
+.fan-card .b-ico{font-size:30px;margin-bottom:10px}
+.fan-card b{font-size:20px}
+.fan-card p{font-size:13px;line-height:1.5}
+.fan-card:hover{transform:none}
+@media(max-width:767px){
+  .story{height:600vh}
+  .story-q{top:14%}
+  .q-line{font-size:clamp(34px,10.5vw,44px)}
+  .q-sub{margin-top:20px;font-size:15px}
+  .story-h{top:5.5%;font-size:30px}
+  .fan-card{width:42vw;height:212px;top:67%;padding:16px 14px;border-radius:22px}
+  .fan-card .b-ico{font-size:24px;margin-bottom:6px}
+  .fan-card b{font-size:16px}
+  .fan-card p{font-size:11.5px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+  .story{height:auto;background:#fef7e6}
+  .story-pin{position:static;height:auto;overflow:visible;padding:96px 20px 64px}
+  .story-bg{display:none}
+  .story-q,.story-h{position:static;opacity:1!important;transform:none!important}
+  .q-line,.q-sub{opacity:1!important;transform:none!important}
+  .story-h{color:var(--navy);margin:44px 0 8px}
+  .fan{position:static;display:grid;grid-template-columns:1fr 1fr;gap:14px;
+    margin-top:36px;pointer-events:auto}
+  .fan-card{position:static;width:auto;height:auto;opacity:1!important;
+    transform:none!important}
+}
 </style>
 <script type="importmap">
 {"imports":{
@@ -1081,46 +1131,28 @@ function sprayBottleSVG(cls) {
     </g>
   </svg>`;
 }
-/* ===== traveling bottle v5: one tumble -> recover -> hover -> press -> mist -> photo =====
-   p: 0-.15 hero | .15-.38 ONE main tumble (rotX ->330, most of the loop)
-      .38-.48 decelerating recovery to 365 (5deg natural offset, not dead upright)
-      .48-.60 stable hover, label to camera | .60-.70 trigger press
-      .70-.88 mist up (start .70-.73, stable cone .73-.81, weaken .81-.88),
-              bottle steady | .88-1 slides behind photo band (z70 > canvas z61) */
-const TB_KEYS = [
-  // p, x(vw), y(vh), scale, rotZ, rotX, rotY (degrees, cumulative)
-  [0.00, 50, 44, 1.00,   0,   0,   0],
-  [0.15, 53, 46, 0.97,  -5,  25,  20],
-  [0.26, 44, 50, 0.92,  12, 180,  55],
-  [0.38, 55, 52, 0.88,  -8, 330,  75],
-  [0.48, 50, 48, 0.85,   3, 365,  25],
-  [0.60, 50, 48, 0.84,   2, 363,  12],
-  [0.70, 50, 49, 0.84,   2, 363,  10],
-  [0.88, 50, 52, 0.79,   1, 362,   8],
-  [1.00, 50, 80, 0.62,   0, 362,   8],
-];
-function tbLerp(p) {
-  for (let i = 1; i < TB_KEYS.length; i++) {
-    if (p <= TB_KEYS[i][0]) {
-      const [p0, ...a] = TB_KEYS[i-1], [p1, ...b] = TB_KEYS[i];
-      const t = (p - p0) / Math.max(p1 - p0, 1e-6);
-      const e = t * t * (3 - 2 * t); // smoothstep: non-uniform, eases at keys
-      return a.map((v, k) => v + (b[k] - v) * e);
-    }
-  }
-  return TB_KEYS[TB_KEYS.length-1].slice(1);
-}
+/* ===== v6 story choreography: ONE progress source drives bottle, question,
+   fan cards and mist (modules never compute their own scroll progress).
+   Hero: bottle tumbles one loop and sinks below the fold.
+   Story s (600vh pinned): 0-.12 blank suspense (no bottle, no title)
+     .12-.22 only the nozzle peeks from the bottom (tip Y~88%)
+     .22-.42 question lines in + hold (bottle stays below title safe zone)
+     .42-.47 question lifts away, bottle still
+     .47-.58 bottle rises upright (centre Y61%, ~57vh tall)
+     .58-.72 trigger press + mist UP, bottle steady (no tumble)
+     .72-.94 benefit cards fan in counter-clockwise, right card first
+     .94-1   final composition holds; then photo band occludes the bottle. */
 const clamp01 = v => Math.min(1, Math.max(0, v));
-function tbChoreo(p) {
-  const [x, y, sc, rotZ, rotX, rotY] = tbLerp(p);
-  const smooth = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
-  // press .60-.66 squeeze in, hold through spray, release .84-.89
-  const press = smooth((p - .60) / .06) * (1 - smooth((p - .84) / .05));
-  const mist = clamp01((p - .70) / .18);              // spray progress .70-.88
-  // envelope: start .70-.73, stable cone .73-.81, weaken .81-.88
-  const mistVis = smooth((p - .70) / .03) * (1 - smooth((p - .81) / .07));
-  const fade = 1 - clamp01((p - .95) / .05);          // occlusion does the work; fade only tail
-  return {x, y, scale: sc, rotZ, rotX, rotY, press, mist, mistVis, fade};
+const smooth01 = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+const seg = (p, a, b) => smooth01((p - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - clamp01(t), 3);
+/* piecewise-smooth keyframe track: [[p,v],...] */
+function track(p, keys) {
+  for (let i = 1; i < keys.length; i++)
+    if (p <= keys[i][0]) return lerp(keys[i-1][1], keys[i][1],
+      smooth01((p - keys[i-1][0]) / Math.max(keys[i][0] - keys[i-1][0], 1e-6)));
+  return keys[keys.length-1][1];
 }
 let tbBound = false;
 function initTravelBottle() {
@@ -1129,83 +1161,136 @@ function initTravelBottle() {
   if (!el.innerHTML) el.innerHTML = sprayBottleSVG();
   const head = el.querySelector(".press-head");
   const parts = el.querySelectorAll(".mist-p");
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const docTop = node => node.getBoundingClientRect().top + scrollY;
-  /* Segment anchors (scroll px -> choreo p): tumble+recovery finish before
-     benefits reaches the viewport (bottle upright, nozzle up, for the whole
-     benefits act); press+mist play while cards scroll right->left pinned;
-     then photo band occludes. */
   const anchors = () => {
     const vh = innerHeight;
-    const ben = document.getElementById("benefits");
-    const photo = document.getElementById("photoBand");
-    const benTop = ben ? docTop(ben) : vh;
-    const benH = ben ? ben.offsetHeight : vh;
-    const photoTop = photo ? docTop(photo) : benTop + benH;
-    return [[0, 0],
-      [Math.max(benTop - vh * .85, vh * .4), .48],   // upright before benefits
-      [benTop, .55],                                  // pin starts
-      [benTop + Math.max(benH - vh, 1), .88],         // cards done, mist ends
-      [Math.max(photoTop - vh * .08, benTop + benH), 1]];
+    const story = document.getElementById("benefits");
+    const storyTop = story ? docTop(story) : vh;
+    const storyH = story ? story.offsetHeight : vh * 6;
+    return {vh, storyTop, storyH, storyEnd: storyTop + storyH - vh};
   };
-  const pAt = y => {
-    const A = anchors();
-    for (let i = 1; i < A.length; i++)
-      if (y <= A[i][0]) return A[i-1][1] + (A[i][1] - A[i-1][1]) *
-        clamp01((y - A[i-1][0]) / Math.max(A[i][0] - A[i-1][0], 1));
-    return 1;
+  /* single progress source: hero h, story s, photo-exit q from one scrollY */
+  const progress = () => {
+    const {vh, storyTop, storyH, storyEnd} = anchors();
+    return {vh, storyTop, storyEnd,
+      h: clamp01(scrollY / Math.max(storyTop, 1)),
+      s: clamp01((scrollY - storyTop) / Math.max(storyH - vh, 1)),
+      q: clamp01((scrollY - storyEnd) / Math.max(vh * .9, 1))};
   };
-  const scrollForP = q => {
-    const A = anchors();
-    for (let i = 1; i < A.length; i++)
-      if (q <= A[i][1]) return A[i-1][0] + (A[i][0] - A[i-1][0]) *
-        clamp01((q - A[i-1][1]) / Math.max(A[i][1] - A[i-1][1], 1e-6));
-    return A[A.length-1][0];
+  const bottleState = ({h, s, q}) => {
+    let st;
+    if (s <= 0 && q <= 0) {           /* hero: one tumble, sink into blank */
+      st = {p: h * .18, x: track(h, [[0,50],[.5,45],[.85,50],[1,50]]),
+        y: track(h, [[0,44],[.45,52],[.8,86],[1,136]]),
+        scale: track(h, [[0,1],[.5,.94],[1,.88]]),
+        rotZ: track(h, [[0,0],[.5,12],[.85,-4],[1,2]]),
+        rotX: track(h, [[0,0],[.45,180],[.8,330],[1,360]]),
+        rotY: track(h, [[0,0],[.5,55],[1,10]]),
+        press: 0, mist: 0, mistVis: 0, fade: 1};
+    } else if (q <= 0) {              /* story segment */
+      st = {p: .18 + s * .77, x: 50,
+        y: track(s, [[0,136],[.12,136],[.22,115.5],[.47,115.5],[.58,61],
+                     [.72,61],[.94,64],[1,64]]),
+        scale: track(s, [[0,.88],[.47,.88],[.58,.90],[.94,.86],[1,.86]]),
+        rotZ: track(s, [[0,2],[.58,0],[1,0]]), rotX: 360,
+        rotY: track(s, [[0,10],[.58,8],[1,8]]),
+        press: seg(s, .58, .615) * (1 - seg(s, .70, .72)),
+        mist: clamp01((s - .60) / .12),
+        mistVis: seg(s, .60, .62) * (1 - seg(s, .705, .72)), fade: 1};
+    } else {                          /* photo band occludes from below */
+      st = {p: .95 + q * .05, x: 50, y: 64 + q * 32, scale: .86 - q * .18,
+        rotZ: 0, rotX: 360, rotY: 8, press: 0, mist: 1, mistVis: 0,
+        fade: 1 - clamp01((q - .75) / .25)};
+    }
+    if (REDUCED) { st.rotX = 0; st.rotY = 0; st.rotZ = 0;
+      st.press = 0; st.mistVis = 0; }
+    return st;
+  };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  const storyDOM = s => {
+    const bg = document.getElementById("benefits");
+    if (bg) { /* cream question act -> navy as the bottle rises; colour on
+                 the section itself so it stays below the bottle canvas */
+      const t = seg(s, .47, .60);
+      bg.style.background = rgb(mix([254,247,230], [43,61,115], t));
+    }
+    const q = document.getElementById("storyQ");
+    if (q) {
+      const exit = seg(s, .42, .47);
+      q.style.opacity = (1 - exit).toFixed(3);
+      q.style.transform = `translateY(${(-64 * exit).toFixed(1)}px)`;
+      q.querySelectorAll(".q-line").forEach((ln, i) => {
+        const e = seg(s, .22 + i * .035, .265 + i * .035);
+        ln.style.opacity = e.toFixed(3);
+        ln.style.transform = `translateY(${(35 * (1 - e)).toFixed(1)}px)`;
+      });
+      const sub = q.querySelector(".q-sub");
+      if (sub) { const e = seg(s, .32, .365);
+        sub.style.opacity = e.toFixed(3);
+        sub.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`; }
+    }
+    const hd = document.getElementById("storyH");
+    if (hd) { const e = seg(s, .80, .90);
+      hd.style.opacity = e.toFixed(3);
+      hd.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`; }
+    /* fan cards: shared virtual pivot (transform-origin 50% 125% in CSS),
+       right card first, counter-clockwise into final fan pose */
+    const cards = document.querySelectorAll("#fanCards .fan-card");
+    const mobile = innerWidth <= 767;
+    const FX = [-255, -85, 85, 255], FY = [30, 2, 2, 30],
+          FR = [18, 6, -6, -18];
+    cards.forEach((card, i) => {
+      const start = .72 + (3 - i) * .04;      // right -> left stagger
+      const e = easeOut((s - start) / .10);
+      let fx, fy, fr;
+      if (mobile) { const w = card.offsetWidth || innerWidth * .42;
+        fx = (i % 2 ? 1 : -1) * (w / 2 + 7);
+        fy = i < 2 ? -114 : 114; fr = [-5, 5, 5, -5][i];
+      } else { fx = FX[i]; fy = FY[i]; fr = FR[i]; }
+      card.style.zIndex = 10 - i;
+      card.style.opacity = clamp01(e * 3).toFixed(3);
+      card.style.transform =
+        `translate(-50%,-50%) translate(${(fx * e).toFixed(1)}px,` +
+        `${(lerp(260, fy, e)).toFixed(1)}px) rotate(${(fr * e).toFixed(2)}deg)`;
+    });
   };
   const update = () => {
     if (document.body.dataset.route !== "home") return;
-    const vh = innerHeight;
-    const p = pAt(scrollY);
-    /* benefits cards: pinned horizontal scroll right->left (desktop) */
-    const ben = document.getElementById("benefits");
-    const track = document.getElementById("benTrack");
-    if (ben && track && innerWidth > 767) {
-      const prog = clamp01((scrollY - docTop(ben)) /
-        Math.max(ben.offsetHeight - vh, 1));
-      const shift = Math.max(track.offsetWidth - innerWidth, 0) + innerWidth * .12;
-      track.style.transform =
-        `translate3d(${(innerWidth * .14 - prog * shift).toFixed(1)}px,0,0)`;
-      window.__benProg = prog;
-    }
-    const c = tbChoreo(p);
+    const pr = progress();
+    const c = bottleState(pr);
+    if (!REDUCED) storyDOM(pr.s);
     let {x, scale: sc} = c;
-    if (innerWidth <= 767) { x = 50 + (x - 50) * .32; sc *= .87; }
-    const w = el.offsetWidth, h = el.offsetHeight;
+    if (innerWidth <= 767) { x = 50; sc *= .76; } // story bottle ~41svh
+    const w = el.offsetWidth, hgt = el.offsetHeight;
     el.style.transform =
       `translate(${(x/100*innerWidth - w/2).toFixed(1)}px,` +
-      `${(c.y/100*vh - h/2).toFixed(1)}px) perspective(1000px)` +
+      `${(c.y/100*pr.vh - hgt/2).toFixed(1)}px) perspective(1000px)` +
       ` rotateX(${c.rotX.toFixed(1)}deg) rotateY(${(c.rotY * .6).toFixed(1)}deg)` +
       ` rotateZ(${c.rotZ.toFixed(1)}deg)` +
       ` scale(${(sc * (1 + c.press * .006)).toFixed(3)},` +
       `${(sc * (1 - c.press * .018)).toFixed(3)})`;
     el.style.opacity = window.__bottle3DReady ? 0 : c.fade;
-    if (head) { // SVG fallback only: head press cue (3D model is single-mesh)
+    if (head) {
       head.style.transform =
         `rotate(${(c.press * 7).toFixed(2)}deg) translateY(${(c.press * 7).toFixed(1)}px)`;
       head.style.transformOrigin = "180px 120px";
     }
-    parts.forEach(pt => { // fallback mist rises upward, driven by p (reversible)
+    parts.forEach(pt => {
       const d = Number(pt.style.getPropertyValue("--d") || 0);
       const local = clamp01((c.mist - d * .45) / .55) * c.mistVis;
       pt.style.opacity = (local * .55).toFixed(2);
       pt.style.transform =
-        `translate(${(-local * 14).toFixed(1)}px,${(-local * 52).toFixed(1)}px)` +
+        `translate(${(local * 30).toFixed(1)}px,${(-local * 96).toFixed(1)}px)` +
         ` scale(${(1 + local * 1.2).toFixed(2)})`;
     });
-    window.__tbState = {p, ...c, x, scale: sc, route: document.body.dataset.route};
-    /* hero parallax: foreground leaves travel most, clouds lag, sun barely */
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.__tbState = {p: c.p, ...c, x, scale: sc,
+      route: document.body.dataset.route};
+    window.__storyState = {h: pr.h, s: pr.s, q: pr.q};
+    if (!REDUCED) {
       const hero = document.getElementById("manaHero");
-      if (hero && scrollY < vh * 1.2) {
+      if (hero && scrollY < pr.vh * 1.2) {
         const set = (sel, f) => hero.querySelectorAll(sel).forEach(n =>
           n.style.transform = `translate3d(0,${(scrollY * f).toFixed(1)}px,0)`);
         set(".px-leaf", -.16); set(".px-cloud", .055); set(".px-sun", .02);
@@ -1215,15 +1300,23 @@ function initTravelBottle() {
   if (!tbBound) { addEventListener("scroll", update, {passive: true});
     addEventListener("resize", update); tbBound = true; }
   el._update = update;
-  window.__setBottleP = q => { // QA / debugging: jump to choreography progress
-    scrollTo({top: scrollForP(q), behavior: "instant"}); update(); };
+  window.__setBottleP = q => { // QA: q 0-.18 hero, .18-.95 story, .95-1 exit
+    const {vh, storyTop, storyEnd} = anchors();
+    const y = q < .18 ? storyTop * (q / .18)
+      : q < .95 ? storyTop + (storyEnd - storyTop) * ((q - .18) / .77)
+      : storyEnd + vh * .9 * ((q - .95) / .05);
+    scrollTo({top: y, behavior: "instant"}); update(); };
+  window.__setStoryS = s => { // QA: jump to story progress directly
+    const {storyTop, storyEnd} = anchors();
+    scrollTo({top: storyTop + (storyEnd - storyTop) * s,
+      behavior: "instant"}); update(); };
   update();
 }
 function initReveal() {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), {threshold: .25});
-  document.querySelectorAll(".ben-card").forEach(c => io.observe(c));
+  document.querySelectorAll(".ben-card:not(.fan-card)").forEach(c => io.observe(c));
 }
 
 function art(p, big) {
@@ -1512,14 +1605,19 @@ async function viewHome(app) {
   </section>
 
 
-  <section class="benefits" id="benefits"><div class="ben-pin">
-    <h2>${L("空气科学<br>不是香精掩盖","Air science,<br>not fragrance masking")}</h2>
-    <p class="sub">${L("一瓶浓缩液，两种稀释，整个宠物家庭的异味都交给它。",
-      "One concentrate, two dilutions, every pet-home odor handled.")}</p>
-    <div class="ben-viewport"><div class="ben-track" id="benTrack">${benCards.map(([ico,bg,t,d],i) => `
-      <div class="ben-card" style="background:${bg};--tilt:${[-2,1.5,-1,2][i]}deg">
+  <section class="story" id="benefits"><div class="story-pin" id="storyPin">
+    <div class="story-bg" id="storyBg"></div>
+    <div class="story-q" id="storyQ" aria-hidden="true">
+      <div class="q-line">${L("除臭？","Odor?")}</div>
+      <div class="q-line">${L("喷雾？","Spray?")}</div>
+      <div class="q-line">${L("我们在说什么？","What are we talking about?")}</div>
+      <p class="q-sub">${L("（我们来聊聊真东西）","(we're going to tell each other the real things)")}</p>
+    </div>
+    <h2 class="story-h" id="storyH">${L("空气科学<br>不是香精掩盖","Air science,<br>not fragrance masking")}</h2>
+    <div class="fan" id="fanCards">${benCards.map(([ico,bg,t,d],i) => `
+      <div class="ben-card fan-card" style="background:${bg}">
         <div class="b-ico">${ico}</div><b>${t}</b><p>${d}</p></div>`).join("")}
-    </div></div>
+    </div>
   </div></section>
 
   <div class="photo-band" id="photoBand">
