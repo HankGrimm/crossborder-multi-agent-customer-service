@@ -729,7 +729,7 @@ footer{background:var(--navy);color:var(--cream);margin-top:0;overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .reco-track,.hero-scroll-hint,.spin-badge{animation:none}
-  #travelBottle{display:none}
+  /* bottle stays visible even with reduced motion (static-ish) */
   .ben-card{opacity:1;transform:none}
   .journey{height:auto}.journey-sticky{position:static;height:auto;padding:70px 0}
   .journey-line{position:static;opacity:1;transform:none;margin:40px 6vw;width:auto}
@@ -740,7 +740,7 @@ footer{background:var(--navy);color:var(--cream);margin-top:0;overflow:hidden}
   opacity:0;transition:opacity .6s}
 #bottleCanvas.on{opacity:1}
 body:not([data-route="home"]) #bottleCanvas{opacity:0!important}
-@media(prefers-reduced-motion:reduce){#bottleCanvas{display:none}}
+
 .detail-art .spin-badge{width:112px;height:112px}
 </style>
 <script type="importmap">
@@ -2352,7 +2352,7 @@ init();
 /* 3D traveling bottle (Tripo GLB, meshopt-compressed 5.0MB -> ~0.5MB).
    Falls back to the SVG bottle if CDN/WebGL/model fails. */
 (async () => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.getElementById("bottleCanvas");
   const svgWrap = document.getElementById("travelBottle");
   try {
@@ -2431,7 +2431,7 @@ init();
       const vw = vh * camera.aspect;
       group.position.x = (cur.x / 100 - .5) * vw;
       group.position.y = (.5 - cur.y / 100) * vh
-        + Math.sin(t * 1.4) * .045;
+        + (REDUCED ? 0 : Math.sin(t * 1.4) * .045);
       const pressSquash = 1 - cur.press * .045;
       group.scale.set(cur.scale, cur.scale * pressSquash, cur.scale);
       group.rotation.y = (window.__bottleRotOffset ?? -1.15) + cur.p * 4.4 + Math.sin(t * .7) * .05;
