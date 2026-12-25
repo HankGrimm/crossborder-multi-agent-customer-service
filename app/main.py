@@ -154,7 +154,21 @@ def create_app(db_path: str | None = None) -> FastAPI:
         path = STATIC_DIR / "assets" / safe
         if not path.is_file():
             raise StoreError("variant_not_found", safe)
-        return FileResponse(path)
+        media = {"glb": "model/gltf-binary", "jpg": "image/jpeg",
+                 "png": "image/png", "webp": "image/webp"}.get(
+                     path.suffix.lstrip(".").lower())
+        return FileResponse(path, media_type=media, headers={
+            "Cache-Control": "public, max-age=604800, immutable"})
+
+    @app.get("/vendor/{path:path}", include_in_schema=False)
+    def vendor(path: str) -> FileResponse:
+        # self-hosted Three.js (MIT, see vendor/LICENSE-three.txt)
+        base = (STATIC_DIR / "vendor").resolve()
+        target = (base / path).resolve()
+        if base not in target.parents or not target.is_file():
+            raise StoreError("variant_not_found", path)
+        return FileResponse(target, media_type="text/javascript", headers={
+            "Cache-Control": "public, max-age=604800, immutable"})
 
     @app.get("/health")
     @app.get("/api/status")

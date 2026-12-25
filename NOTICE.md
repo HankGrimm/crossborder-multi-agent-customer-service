@@ -43,8 +43,14 @@ https://github.com/fastapi/full-stack-fastapi-template
 - ro-anderson/multi-agent-rag-customer-support（无许可证）
 - m-peker/ecommerce-ai-agent（无许可证）
 - saleor/storefront（FSL-1.1-ALv2 限制性许可证）— 仅参考结算/详情页思路
-- MANA yerba mate 独立站（https://en.manayerbamate.com/）— 仅借鉴 DTC
-  设计语言（版式节奏、产品主视觉呈现），未复制其商标、图片与文案
+- MANA yerba mate 独立站（https://en.manayerbamate.com/）— 复刻其版式
+  结构/色彩系统/字体层级/动效手法（粉彩口味轮播、悬浮 pill 导航、
+  scrollytelling 产品旅行、功效卡、产品瓷砖等），素材全部替换为
+  KUBAY'S 自有产品图、Tripo 生成的喷雾瓶 3D 模型与原创 SVG 插画，
+  未复制其商标、插画原图、文案与包装图
+- Three.js（MIT，Copyright © 2010-2023 three.js authors）— 自托管于
+  app/static/vendor/（three.module.js / GLTFLoader / MeshoptDecoder /
+  BufferGeometryUtils），许可证见 app/static/vendor/LICENSE-three.txt
 - YouTube 设计参考视频 https://www.youtube.com/watch?v=ipvuIOaN5wA
 
 ## 原创部分
