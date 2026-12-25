@@ -1,0 +1,418 @@
+[
+  {
+    "id": "E01",
+    "message": "无线降噪耳机多少钱",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E02",
+    "message": "how much are the wireless earbuds",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E03",
+    "message": "智能手表还有库存吗",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "stock"
+  },
+  {
+    "id": "E04",
+    "message": "is the bluetooth speaker in stock",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "stock"
+  },
+  {
+    "id": "E05",
+    "message": "这个充电器支持多少电压",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "voltage-plug"
+  },
+  {
+    "id": "E06",
+    "message": "what plug type does the charger come with",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "voltage-plug"
+  },
+  {
+    "id": "E07",
+    "message": "商品说明书有英文版吗",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "manual-language"
+  },
+  {
+    "id": "E08",
+    "message": "推荐一款机械键盘",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E09",
+    "message": "recommend a keyboard for work",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E10",
+    "message": "耳机是正品吗有防伪吗",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "authenticity"
+  },
+  {
+    "id": "E11",
+    "message": "预售商品什么时候发货",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "preorder"
+  },
+  {
+    "id": "E12",
+    "message": "when will pre-order products ship",
+    "user_id": "user-1001",
+    "expected_intent": "product",
+    "expected_status": "completed",
+    "expected_kb_slug": "preorder"
+  },
+  {
+    "id": "E13",
+    "message": "查一下我的订单 ORD-1001",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E14",
+    "message": "what is my order status ORD-1003",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E15",
+    "message": "订单 ORD-1002 的状态是什么",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E16",
+    "message": "my order ORD-1001 payment status",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E17",
+    "message": "帮我查订单",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E18",
+    "message": "check my order please",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E19",
+    "message": "订单 ORD-2001 是什么状态",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "denied",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E20",
+    "message": "订单 ORD-9999 查一下",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E21",
+    "message": "我的订单 ORD-1004 付款成功了吗",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E22",
+    "message": "has my order ORD-1003 shipped",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E23",
+    "message": "取消订单的规则是什么",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": "cancel-order"
+  },
+  {
+    "id": "E24",
+    "message": "how do I cancel my order",
+    "user_id": "user-1001",
+    "expected_intent": "order",
+    "expected_status": "completed",
+    "expected_kb_slug": "cancel-order"
+  },
+  {
+    "id": "E25",
+    "message": "查一下订单 ORD-1001 的物流",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E26",
+    "message": "track my package for order ORD-1001",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E27",
+    "message": "包裹到哪了 订单 ORD-1002",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E28",
+    "message": "where is my package ORD-1004",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E29",
+    "message": "美国配送时效是多久",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "ship-time-us"
+  },
+  {
+    "id": "E30",
+    "message": "how long is delivery to Europe",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "ship-time-eu"
+  },
+  {
+    "id": "E31",
+    "message": "包裹清关延迟怎么办",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "customs-delay"
+  },
+  {
+    "id": "E32",
+    "message": "customs clearance is delayed what happens",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "customs-delay"
+  },
+  {
+    "id": "E33",
+    "message": "物流信息好几天没更新了",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "tracking-update"
+  },
+  {
+    "id": "E34",
+    "message": "派送失败后包裹会怎样",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "delivery-failed"
+  },
+  {
+    "id": "E35",
+    "message": "包裹丢失了怎么办",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "completed",
+    "expected_kb_slug": "lost-package"
+  },
+  {
+    "id": "E36",
+    "message": "查物流",
+    "user_id": "user-1001",
+    "expected_intent": "logistics",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E37",
+    "message": "退货期限是多久",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "return-window"
+  },
+  {
+    "id": "E38",
+    "message": "what is the return window policy",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "return-window"
+  },
+  {
+    "id": "E39",
+    "message": "退款多久到账",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "refund-timeline"
+  },
+  {
+    "id": "E40",
+    "message": "how long does a refund take",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "refund-timeline"
+  },
+  {
+    "id": "E41",
+    "message": "保修政策是什么",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "warranty"
+  },
+  {
+    "id": "E42",
+    "message": "商品破损了怎么处理",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "damaged-item"
+  },
+  {
+    "id": "E43",
+    "message": "我要申请订单 ORD-1002 退款",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E44",
+    "message": "please request a refund for order ORD-1004",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E45",
+    "message": "帮我办理订单 ORD-1002 退货",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E46",
+    "message": "I want to return order ORD-1002 please",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E47",
+    "message": "我要退款",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E48",
+    "message": "退货运费谁承担",
+    "user_id": "user-1001",
+    "expected_intent": "aftersales",
+    "expected_status": "completed",
+    "expected_kb_slug": "return-shipping-fee"
+  },
+  {
+    "id": "E49",
+    "message": "转人工客服",
+    "user_id": "user-1001",
+    "expected_intent": "human",
+    "expected_status": "escalated",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E50",
+    "message": "talk to a human agent",
+    "user_id": "user-1001",
+    "expected_intent": "human",
+    "expected_status": "escalated",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E51",
+    "message": "今天天气怎么样",
+    "user_id": "user-1001",
+    "expected_intent": "unknown",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  },
+  {
+    "id": "E52",
+    "message": "hello there friend",
+    "user_id": "user-1001",
+    "expected_intent": "unknown",
+    "expected_status": "clarification",
+    "expected_kb_slug": null
+  }
+]

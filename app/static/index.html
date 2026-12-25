@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境电商多智能体客服 · Cross-border Support</title>
+<style>
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1c2733; }
+  header { background: #14532d; color: #fff; padding: 14px 20px; display: flex;
+           justify-content: space-between; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; }
+  header button { background: transparent; color: #fff; border: 1px solid #ffffff88;
+                  border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  #chat { max-width: 820px; margin: 16px auto; padding: 0 14px 110px; }
+  .msg { margin: 10px 0; padding: 10px 14px; border-radius: 12px; max-width: 82%;
+         line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .user { background: #14532d; color: #fff; margin-left: auto; }
+  .bot { background: #fff; border: 1px solid #dde3e8; }
+  .meta { font-size: 12px; color: #6b7a88; margin-top: 6px; }
+  .approve button { margin: 8px 8px 0 0; padding: 6px 16px; border-radius: 8px;
+                    border: 0; cursor: pointer; }
+  .approve .yes { background: #14532d; color: #fff; }
+  .approve .no { background: #e5e9ec; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+         border-top: 1px solid #dde3e8; padding: 12px; display: flex; gap: 10px;
+         justify-content: center; }
+  form input[type=text] { flex: 1; max-width: 640px; padding: 10px 14px;
+         border: 1px solid #c8d2da; border-radius: 10px; font-size: 15px; }
+  form button { padding: 10px 22px; border: 0; border-radius: 10px;
+         background: #14532d; color: #fff; cursor: pointer; font-size: 15px; }
+  .hint { max-width: 820px; margin: 12px auto 0; padding: 0 14px; color: #6b7a88; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">跨境电商多智能体客服</h1>
+  <button id="langBtn" type="button">EN</button>
+</header>
+<div class="hint" id="hint">试试：查一下订单 ORD-1001 的物流 / 无线耳机多少钱 / 我要申请订单 ORD-1002 退款 / 退货期限是多久</div>
+<main id="chat"></main>
+<form id="form">
+  <input type="text" id="input" autocomplete="off" placeholder="输入消息…">
+  <button type="submit" id="sendBtn">发送</button>
+</form>
+<script>
+let lang = "zh";
+let threadId = null;
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const i18n = {
+  zh: { title: "跨境电商多智能体客服", btn: "EN", send: "发送", ph: "输入消息…",
+        hint: "试试：查一下订单 ORD-1001 的物流 / 无线耳机多少钱 / 我要申请订单 ORD-1002 退款 / 退货期限是多久",
+        approve: "批准创建工单", reject: "拒绝" },
+  en: { title: "Cross-border Multi-Agent Support", btn: "中文", send: "Send", ph: "Type a message…",
+        hint: "Try: track my order ORD-1001 / how much are the earbuds / I want a refund for order ORD-1002 / what is the return window",
+        approve: "Approve ticket", reject: "Reject" },
+};
+document.getElementById("langBtn").onclick = () => {
+  lang = lang === "zh" ? "en" : "zh";
+  const t = i18n[lang];
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("langBtn").textContent = t.btn;
+  document.getElementById("sendBtn").textContent = t.send;
+  document.getElementById("hint").textContent = t.hint;
+  input.placeholder = t.ph;
+};
+function addMsg(text, cls, meta) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.textContent = text;
+  if (meta) {
+    const m = document.createElement("div");
+    m.className = "meta"; m.textContent = meta;
+    div.appendChild(m);
+  }
+  chat.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+  return div;
+}
+function renderResult(data) {
+  threadId = data.thread_id;
+  const cites = (data.citations || []).map(c => c.id).join(", ");
+  const meta = [data.agent, data.intent, data.status, cites].filter(Boolean).join(" · ");
+  const div = addMsg(data.answer || "(no answer)", "bot", meta);
+  if (data.status === "pending_approval") {
+    const wrap = document.createElement("div");
+    wrap.className = "approve";
+    const yes = document.createElement("button");
+    yes.className = "yes"; yes.textContent = i18n[lang].approve;
+    const no = document.createElement("button");
+    no.className = "no"; no.textContent = i18n[lang].reject;
+    yes.onclick = () => resume(true, wrap);
+    no.onclick = () => resume(false, wrap);
+    wrap.append(yes, no);
+    div.appendChild(wrap);
+  }
+}
+async function resume(approved, wrap) {
+  wrap.remove();
+  const r = await fetch("/chat/resume", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ thread_id: threadId, approved }),
+  });
+  renderResult(await r.json());
+}
+document.getElementById("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  addMsg(text, "user");
+  const r = await fetch("/chat", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: text, user_id: "user-1001", thread_id: threadId }),
+  });
+  renderResult(await r.json());
+};
+</script>
+</body>
+</html>

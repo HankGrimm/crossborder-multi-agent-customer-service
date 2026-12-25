@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crossborder-multi-agent-customer-service"
+version = "0.1.0"
+description = "LangGraph multi-agent customer service for cross-border e-commerce (undergraduate thesis MVP)"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
