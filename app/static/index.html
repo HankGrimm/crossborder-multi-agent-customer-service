@@ -852,14 +852,34 @@ header.nav .wrap{padding:0 6px 0 16px;box-shadow:4px 4px 0 var(--ink)}
 .photo-band{position:relative;z-index:70;background:var(--navy)}
 .flavors,.kinetic,.reco,.subscribe,.social,.faq{position:relative;z-index:65}
 #travelBottle{transform-origin:50% 50%}
+/* benefits v5: pinned horizontal card scroll, bottle upright in front.
+   Vertical scroll drives cards right->left while press+mist play. */
+.benefits{height:360vh;padding:0;overflow:visible}
+.ben-pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
+  flex-direction:column;justify-content:center;padding:84px 0 36px}
+.ben-viewport{overflow:hidden;margin-top:42px}
+.ben-track{display:flex;gap:22px;width:max-content;padding:14px 6vw;
+  will-change:transform}
+.ben-card{flex:none;width:min(430px,34vw);min-height:300px;opacity:1;
+  transform:rotate(var(--tilt,0deg));transition:transform .35s}
+.ben-card:hover{transform:rotate(0) translateY(-6px)}
+@media(max-width:767px){
+  .benefits{height:auto}
+  .ben-pin{position:static;height:auto;padding:60px 0 300px}
+  .ben-viewport{overflow-x:auto;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;margin-top:30px}
+  .ben-track{transform:none!important;padding:10px 20px 18px}
+  .ben-card{width:82vw;min-height:240px;scroll-snap-align:center}
+}
 /* animated hero illustration */
 .mana-hero .landscape-wrap{transition:opacity .45s ease}
+.px-cloud,.px-sun,.px-leaf{will-change:transform}
 .cloud-a{animation:cloudDrift 26s ease-in-out infinite alternate}
 .cloud-b{animation:cloudDrift 34s ease-in-out infinite alternate-reverse}
 .cloud-c{animation:cloudDrift 20s ease-in-out infinite alternate}
 @keyframes cloudDrift{from{transform:translateX(-26px)}to{transform:translateX(38px)}}
 .sun-halo{transform-box:fill-box;transform-origin:center;animation:sunPulse 5s ease-in-out infinite}
-@keyframes sunPulse{50%{transform:scale(1.14);opacity:.75}}
+@keyframes sunPulse{50%{transform:scale(1.03);opacity:.93}}
 .leaf-sway{animation:leafSway 6s ease-in-out infinite alternate}
 .leaf-sway.r{animation-duration:7.5s;animation-direction:alternate-reverse}
 @keyframes leafSway{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
@@ -1061,22 +1081,23 @@ function sprayBottleSVG(cls) {
     </g>
   </svg>`;
 }
-/* ===== traveling bottle v4: tumble -> upright -> press -> mist up -> photo occlusion =====
-   p: 0 hero center | .15-.45 tumble (rotX 40->540, rotZ swing, rotY +110)
-      .45-.60 recover upright (rotX ->720 = upright, decelerating)
-      .60-.70 press (squash; single-mesh GLB, trigger cannot move alone)
-      .70-.88 fine mist sprays UP, deterministic from p (reversible)
-      .88-1   slides down behind the photo band (z70 > canvas z61), mist dies first */
+/* ===== traveling bottle v5: one tumble -> recover -> hover -> press -> mist -> photo =====
+   p: 0-.15 hero | .15-.38 ONE main tumble (rotX ->330, most of the loop)
+      .38-.48 decelerating recovery to 365 (5deg natural offset, not dead upright)
+      .48-.60 stable hover, label to camera | .60-.70 trigger press
+      .70-.88 mist up (start .70-.73, stable cone .73-.81, weaken .81-.88),
+              bottle steady | .88-1 slides behind photo band (z70 > canvas z61) */
 const TB_KEYS = [
   // p, x(vw), y(vh), scale, rotZ, rotX, rotY (degrees, cumulative)
   [0.00, 50, 44, 1.00,   0,   0,   0],
-  [0.15, 54, 46, 0.97,  -6,  40,  25],
-  [0.30, 42, 50, 0.92,  18, 270,  80],
-  [0.45, 56, 52, 0.88, -14, 540, 110],
-  [0.60, 50, 48, 0.84,   0, 720,  20],
-  [0.70, 50, 50, 0.84,   0, 720,  15],
-  [0.88, 50, 54, 0.78,   0, 720,  10],
-  [1.00, 50, 80, 0.62,   0, 720,  10],
+  [0.15, 53, 46, 0.97,  -5,  25,  20],
+  [0.26, 44, 50, 0.92,  12, 180,  55],
+  [0.38, 55, 52, 0.88,  -8, 330,  75],
+  [0.48, 50, 48, 0.85,   3, 365,  25],
+  [0.60, 50, 48, 0.84,   2, 363,  12],
+  [0.70, 50, 49, 0.84,   2, 363,  10],
+  [0.88, 50, 52, 0.79,   1, 362,   8],
+  [1.00, 50, 80, 0.62,   0, 362,   8],
 ];
 function tbLerp(p) {
   for (let i = 1; i < TB_KEYS.length; i++) {
@@ -1092,11 +1113,12 @@ function tbLerp(p) {
 const clamp01 = v => Math.min(1, Math.max(0, v));
 function tbChoreo(p) {
   const [x, y, sc, rotZ, rotX, rotY] = tbLerp(p);
-  // press: squash bump peaking ~.67, tail into mist start
-  const press = p < .60 || p > .76 ? 0
-    : Math.sin(clamp01((p - .60) / .16) * Math.PI);
+  const smooth = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+  // press .60-.66 squeeze in, hold through spray, release .84-.89
+  const press = smooth((p - .60) / .06) * (1 - smooth((p - .84) / .05));
   const mist = clamp01((p - .70) / .18);              // spray progress .70-.88
-  const mistVis = clamp01((p - .70) / .04) * (1 - clamp01((p - .88) / .06));
+  // envelope: start .70-.73, stable cone .73-.81, weaken .81-.88
+  const mistVis = smooth((p - .70) / .03) * (1 - smooth((p - .81) / .07));
   const fade = 1 - clamp01((p - .95) / .05);          // occlusion does the work; fade only tail
   return {x, y, scale: sc, rotZ, rotX, rotY, press, mist, mistVis, fade};
 }
@@ -1108,17 +1130,52 @@ function initTravelBottle() {
   const head = el.querySelector(".press-head");
   const parts = el.querySelectorAll(".mist-p");
   const docTop = node => node.getBoundingClientRect().top + scrollY;
-  const endScroll = () => {
-    const photo = document.getElementById("photoBand");
+  /* Segment anchors (scroll px -> choreo p): tumble+recovery finish before
+     benefits reaches the viewport (bottle upright, nozzle up, for the whole
+     benefits act); press+mist play while cards scroll right->left pinned;
+     then photo band occludes. */
+  const anchors = () => {
+    const vh = innerHeight;
     const ben = document.getElementById("benefits");
-    const anchor = photo ? docTop(photo)
-      : ben ? docTop(ben) + ben.offsetHeight : innerHeight * 2;
-    return Math.max(anchor - innerHeight * .08, 1);
+    const photo = document.getElementById("photoBand");
+    const benTop = ben ? docTop(ben) : vh;
+    const benH = ben ? ben.offsetHeight : vh;
+    const photoTop = photo ? docTop(photo) : benTop + benH;
+    return [[0, 0],
+      [Math.max(benTop - vh * .85, vh * .4), .48],   // upright before benefits
+      [benTop, .55],                                  // pin starts
+      [benTop + Math.max(benH - vh, 1), .88],         // cards done, mist ends
+      [Math.max(photoTop - vh * .08, benTop + benH), 1]];
+  };
+  const pAt = y => {
+    const A = anchors();
+    for (let i = 1; i < A.length; i++)
+      if (y <= A[i][0]) return A[i-1][1] + (A[i][1] - A[i-1][1]) *
+        clamp01((y - A[i-1][0]) / Math.max(A[i][0] - A[i-1][0], 1));
+    return 1;
+  };
+  const scrollForP = q => {
+    const A = anchors();
+    for (let i = 1; i < A.length; i++)
+      if (q <= A[i][1]) return A[i-1][0] + (A[i][0] - A[i-1][0]) *
+        clamp01((q - A[i-1][1]) / Math.max(A[i][1] - A[i-1][1], 1e-6));
+    return A[A.length-1][0];
   };
   const update = () => {
     if (document.body.dataset.route !== "home") return;
     const vh = innerHeight;
-    const p = clamp01(scrollY / endScroll());
+    const p = pAt(scrollY);
+    /* benefits cards: pinned horizontal scroll right->left (desktop) */
+    const ben = document.getElementById("benefits");
+    const track = document.getElementById("benTrack");
+    if (ben && track && innerWidth > 767) {
+      const prog = clamp01((scrollY - docTop(ben)) /
+        Math.max(ben.offsetHeight - vh, 1));
+      const shift = Math.max(track.offsetWidth - innerWidth, 0) + innerWidth * .12;
+      track.style.transform =
+        `translate3d(${(innerWidth * .14 - prog * shift).toFixed(1)}px,0,0)`;
+      window.__benProg = prog;
+    }
     const c = tbChoreo(p);
     let {x, scale: sc} = c;
     if (innerWidth <= 767) { x = 50 + (x - 50) * .32; sc *= .87; }
@@ -1128,8 +1185,8 @@ function initTravelBottle() {
       `${(c.y/100*vh - h/2).toFixed(1)}px) perspective(1000px)` +
       ` rotateX(${c.rotX.toFixed(1)}deg) rotateY(${(c.rotY * .6).toFixed(1)}deg)` +
       ` rotateZ(${c.rotZ.toFixed(1)}deg)` +
-      ` scale(${(sc * (1 + c.press * .03)).toFixed(3)},` +
-      `${(sc * (1 - c.press * .08)).toFixed(3)})`;
+      ` scale(${(sc * (1 + c.press * .006)).toFixed(3)},` +
+      `${(sc * (1 - c.press * .018)).toFixed(3)})`;
     el.style.opacity = window.__bottle3DReady ? 0 : c.fade;
     if (head) { // SVG fallback only: head press cue (3D model is single-mesh)
       head.style.transform =
@@ -1145,12 +1202,21 @@ function initTravelBottle() {
         ` scale(${(1 + local * 1.2).toFixed(2)})`;
     });
     window.__tbState = {p, ...c, x, scale: sc, route: document.body.dataset.route};
+    /* hero parallax: foreground leaves travel most, clouds lag, sun barely */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const hero = document.getElementById("manaHero");
+      if (hero && scrollY < vh * 1.2) {
+        const set = (sel, f) => hero.querySelectorAll(sel).forEach(n =>
+          n.style.transform = `translate3d(0,${(scrollY * f).toFixed(1)}px,0)`);
+        set(".px-leaf", -.16); set(".px-cloud", .055); set(".px-sun", .02);
+      }
+    }
   };
   if (!tbBound) { addEventListener("scroll", update, {passive: true});
     addEventListener("resize", update); tbBound = true; }
   el._update = update;
   window.__setBottleP = q => { // QA / debugging: jump to choreography progress
-    scrollTo({top: q * endScroll(), behavior: "instant"}); update(); };
+    scrollTo({top: scrollForP(q), behavior: "instant"}); update(); };
   update();
 }
 function initReveal() {
@@ -1343,9 +1409,9 @@ function landscapeSVG(w) {
         <stop offset="1" stop-color="${w.sun}" stop-opacity="0"/></radialGradient>
     </defs>
     <rect width="1440" height="900" fill="url(#skyG)"/>
-    <circle class="sun-halo" cx="1168" cy="196" r="252" fill="url(#sunG)"/>
-    <circle cx="1168" cy="196" r="104" fill="${w.sun}"/>
-    <g fill="rgba(255,255,255,.95)">
+    <g class="px-sun"><circle class="sun-halo" cx="1168" cy="196" r="252" fill="url(#sunG)"/>
+    <circle cx="1168" cy="196" r="104" fill="${w.sun}"/></g>
+    <g class="px-cloud" fill="rgba(255,255,255,.95)">
       <g class="cloud-a"><ellipse cx="238" cy="168" rx="142" ry="44"/>
         <ellipse cx="332" cy="140" rx="96" ry="38"/><ellipse cx="150" cy="146" rx="80" ry="32"/></g>
       <g class="cloud-b"><ellipse cx="700" cy="104" rx="104" ry="34"/>
@@ -1369,10 +1435,10 @@ function landscapeSVG(w) {
       ${Array.from({length:22},(_,i)=>{const x=(i*211)%1440,y=838+(i*29)%52;
         return `<path d="M${x} ${y} q 4 -26 14 -38 M${x+16} ${y} q -2 -24 -12 -34"/>`;}).join("")}
     </g>
-    ${leaf(28, 906, 430, -24, w.leaf, .92)}${leaf(96, 916, 360, -8, w.leaf, .8)}
+    <g class="px-leaf">${leaf(28, 906, 430, -24, w.leaf, .92)}${leaf(96, 916, 360, -8, w.leaf, .8)}
     ${leaf(-6, 880, 300, -44, w.leaf, .7)}
     ${leaf(1416, 906, 440, 24, w.leaf, .92)}${leaf(1348, 916, 366, 8, w.leaf, .8)}
-    ${leaf(1450, 880, 306, 44, w.leaf, .7)}
+    ${leaf(1450, 880, 306, 44, w.leaf, .7)}</g>
   </svg>`;
 }
 let heroIdx = 0, tileIdx = 0;
@@ -1446,15 +1512,15 @@ async function viewHome(app) {
   </section>
 
 
-  <section class="benefits" id="benefits">
+  <section class="benefits" id="benefits"><div class="ben-pin">
     <h2>${L("空气科学<br>不是香精掩盖","Air science,<br>not fragrance masking")}</h2>
     <p class="sub">${L("一瓶浓缩液，两种稀释，整个宠物家庭的异味都交给它。",
       "One concentrate, two dilutions, every pet-home odor handled.")}</p>
-    <div class="ben-grid">${benCards.map(([ico,bg,t,d],i) => `
+    <div class="ben-viewport"><div class="ben-track" id="benTrack">${benCards.map(([ico,bg,t,d],i) => `
       <div class="ben-card" style="background:${bg};--tilt:${[-2,1.5,-1,2][i]}deg">
         <div class="b-ico">${ico}</div><b>${t}</b><p>${d}</p></div>`).join("")}
-    </div>
-  </section>
+    </div></div>
+  </div></section>
 
   <div class="photo-band" id="photoBand">
     <figure><img src="/assets/scene-carpet.jpg" alt="">
@@ -2470,6 +2536,7 @@ const SW_MID = ["translate(0,0)", "translate(0,0) rotate(-4deg)", "translate(0,0
 function sweepPhase(dir) {
   const sw = document.getElementById("pageSweep");
   const shapes = [...sw.querySelectorAll(".sw")];
+  shapes.forEach(el => el.getAnimations().forEach(a => a.cancel()));
   sw.style.visibility = "visible";
   window.__sweepState = dir;
   const anims = shapes.map((el, i) => el.animate(
@@ -2478,20 +2545,29 @@ function sweepPhase(dir) {
       : [{transform: SW_MID[i]}, {transform: SW_OUT[i]}],
     {duration: 400, delay: i * 32, easing: "cubic-bezier(.7,0,.2,1)",
      fill: "both"}));
-  return Promise.all(anims.map(a => a.finished.catch(() => {})));
+  // cancelled animations reject finished with AbortError: expected, swallow;
+  // allSettled so one failure never wedges the router
+  return Promise.allSettled(anims.map(a => a.finished.catch(e => {
+    if (e?.name !== "AbortError") console.warn("sweep anim", e);
+  })));
 }
 function sweepDone() {
   const sw = document.getElementById("pageSweep");
-  sw.querySelectorAll(".sw").forEach(el =>
-    el.getAnimations().forEach(a => a.cancel()));
+  sw.querySelectorAll(".sw").forEach(el => {
+    el.getAnimations().forEach(a => a.cancel());
+    el.style.transform = "";           // no fill residue
+  });
+  sw.getAnimations().forEach(a => a.cancel());
   sw.style.visibility = "hidden";
+  sw.style.opacity = ""; sw.style.background = "";
   window.__sweepState = "idle";
 }
 let firstRoute = true, routeBusy = false, routeQueued = false;
 async function route() {
-  if (routeBusy) { routeQueued = true; return; } // latest navigation wins
+  if (routeBusy) { routeQueued = true; return; } // lock: queue, latest wins
   routeBusy = true;
   try { await routeInner(); }
+  catch (e) { console.warn("route", e); sweepDone(); }
   finally {
     routeBusy = false;
     if (routeQueued) { routeQueued = false; route(); }
@@ -2530,19 +2606,21 @@ async function routeInner() {
   if (firstRoute) { firstRoute = false; await render(); return; }
   if (reduced) { // quick fade instead of shapes
     const sw = document.getElementById("pageSweep");
-    sw.style.visibility = "visible"; sw.style.background = "var(--cream)";
-    await sw.animate([{opacity: 0}, {opacity: 1}],
-      {duration: 130, fill: "both"}).finished.catch(() => {});
-    await render();
-    await sw.animate([{opacity: 1}, {opacity: 0}],
-      {duration: 160, fill: "both"}).finished.catch(() => {});
-    sw.style.background = ""; sweepDone();
+    try {
+      sw.style.visibility = "visible"; sw.style.background = "var(--cream)";
+      await sw.animate([{opacity: 0}, {opacity: 1}],
+        {duration: 130, fill: "both"}).finished.catch(() => {});
+      await render();
+      await sw.animate([{opacity: 1}, {opacity: 0}],
+        {duration: 160, fill: "both"}).finished.catch(() => {});
+    } finally { sweepDone(); }
     return;
   }
-  await sweepPhase("cover");   // shapes in from 7 directions, full cover
-  await render();              // swap page underneath
-  await sweepPhase("exit");    // shapes out other directions, reveal new page
-  sweepDone();
+  try {
+    await sweepPhase("cover");   // shapes in from 7 directions, full cover
+    await render();              // swap page underneath
+    await sweepPhase("exit");    // shapes out other directions, reveal page
+  } finally { sweepDone(); }     // always clear residue, even on error
 }
 async function init() {
   S.meta = await api("/api/store/meta").catch(() => null);
@@ -2563,11 +2641,10 @@ init();
 </script>
 
 <script type="module">
-/* 3D traveling bottle v4 (Tripo GLB, single mesh/material, 1024px textures).
-   Scroll choreography from window.__tbState (tbChoreo): tumble rotX to 540,
-   recover upright 720, press = squash (trigger cannot move alone), mist
-   particles spray UP driven deterministically by progress (reversible),
-   then bottle slides behind the photo band (z70 > canvas z61).
+/* 3D traveling bottle v5 (Tripo GLB, single mesh/material, 1024px textures).
+   One tumble (rotX ->330 by p=.38), decelerating recovery to ~363, hover,
+   trigger-proxy press, 3-layer mist UP from the nozzle (deterministic from
+   progress, reversible), then slides behind the photo band (z70 > canvas z61).
    Falls back to the SVG bottle if WebGL/model fails. */
 (async () => {
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2621,6 +2698,21 @@ init();
     const group = new THREE.Group();
     group.rotation.order = "YXZ"; // yaw, then head-over tumble pitch
     group.add(model);
+    /* Trigger proxy: GLB is single-mesh, so a same-colour paddle sits over
+       the baked trigger (front/+Z face) and rotates about its hinge on
+       press. Slightly proud of the original so the static one stays hidden
+       behind it at press-phase angles. */
+    const triggerPivot = new THREE.Group();
+    triggerPivot.position.set(-0.02, 1.68, 0.30);
+    const paddle = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.155, 0.52, 6, 14),
+      new THREE.MeshPhysicalMaterial({color: 0xf3f3f0, metalness: .05,
+        roughness: .42, clearcoat: .35, clearcoatRoughness: .28}));
+    paddle.scale.set(1.15, 1, 0.55);          // flat wide paddle
+    paddle.position.set(0, -0.32, 0.10);
+    paddle.rotation.x = -0.52;                // tip forward, like the real lever
+    triggerPivot.add(paddle);
+    group.add(triggerPivot);
     scene.add(group);
     /* fine mist spraying UP: deterministic seeds, state = f(progress) only,
        so scrolling back up replays it in reverse */
@@ -2630,11 +2722,24 @@ init();
       let t = Math.imul(rngState ^ rngState >>> 15, 1 | rngState);
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
       return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    const seeds = Array.from({length: N}, () => ({
-      birth: Math.pow(rand(), 1.4) * .5,      // dense near nozzle early
-      ang: rand() * Math.PI * 2, rad: Math.sqrt(rand()),
-      rise: .8 + rand() * .45, drift: (rand() - .5) * .8,
-      sz: .7 + rand() * .7}));
+    /* 3 layers: 0 dense core at nozzle, 1 diffusion cone, 2 far dissipation */
+    const LAYERS = [
+      {share: .42, birth: .34, dur: .42, rise: 1.15, spread: .17,
+       drift: .10, size: [6, 22], alpha: .22},
+      {share: .38, birth: .55, dur: .62, rise: 2.25, spread: .58,
+       drift: .38, size: [12, 50], alpha: .14},
+      {share: .20, birth: .72, dur: .80, rise: 3.15, spread: 1.08,
+       drift: .75, size: [24, 88], alpha: .085}];
+    const seeds = Array.from({length: N}, () => {
+      const r = rand();
+      const layer = r < LAYERS[0].share ? 0
+        : r < LAYERS[0].share + LAYERS[1].share ? 1 : 2;
+      const L = LAYERS[layer];
+      return {layer, birth: Math.pow(rand(), 1.35) * L.birth,
+        ang: rand() * Math.PI * 2, rad: Math.sqrt(rand()),
+        rise: L.rise * (.82 + rand() * .36),
+        drift: (rand() - .5) * 2 * L.drift, sz: .65 + rand() * .8};
+    });
     const pos = new Float32Array(N * 3), alpha = new Float32Array(N),
       psize = new Float32Array(N);
     const geo = new THREE.BufferGeometry();
@@ -2643,6 +2748,7 @@ init();
     geo.setAttribute("aSize", new THREE.BufferAttribute(psize, 1));
     const mistMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
+      blending: THREE.NormalBlending,
       uniforms: {uScale: {value: 1}},
       vertexShader: `attribute float aAlpha; attribute float aSize;
         varying float vA; uniform float uScale;
@@ -2652,7 +2758,7 @@ init();
           gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying float vA;
         void main(){ float d = length(gl_PointCoord - .5);
-          float a = vA * smoothstep(.5, .06, d);
+          float a = vA * pow(smoothstep(.5, .0, d), 1.6); // soft edge
           if (a < .003) discard;
           gl_FragColor = vec4(.96, .99, 1.0, a); }`});
     const mist = new THREE.Points(geo, mistMat);
@@ -2690,28 +2796,32 @@ init();
       group.position.x = (cur.x / 100 - .5) * vw;
       group.position.y = (.5 - cur.y / 100) * vh
         + (REDUCED || cur.p > .15 ? 0 : Math.sin(t * 1.4) * .045);
-      group.scale.set(cur.scale * (1 + cur.press * .03),
-        cur.scale * (1 - cur.press * .08), cur.scale); // press squash
+      group.position.y -= cur.press * .05 * cur.scale; // slight sink on press
+      group.scale.set(cur.scale * (1 + cur.press * .006),
+        cur.scale * (1 - cur.press * .018), cur.scale); // squash <=2%, subtle
+      triggerPivot.rotation.x = cur.press * .24; // paddle squeezes to neck
       const D = THREE.MathUtils.degToRad;
       group.rotation.y = (window.__bottleRotOffset ?? -1.15) + D(cur.rotY);
       group.rotation.x = D(cur.rotX);          // head-over tumble, cumulative
       group.rotation.z = D(cur.rotZ);
-      /* mist: pure function of cur.mist -> reversible with scroll */
-      const ox = group.position.x - .34 * cur.scale;
-      const oy = group.position.y + 2.02 * cur.scale;
+      /* mist: pure function of cur.mist -> reversible with scroll.
+         Origin = nozzle exit (local front-top), transformed to world so
+         particles leave the nozzle, not the bottle centre. */
+      group.updateMatrixWorld();
+      const nozzle = group.localToWorld(new THREE.Vector3(-0.02, 1.84, 0.56));
       for (let i = 0; i < N; i++) {
-        const sd = seeds[i];
+        const sd = seeds[i], L = LAYERS[sd.layer];
         const life = Math.min(1, Math.max(0,
-          (cur.mist * 1.15 - sd.birth) / .75));
-        const spread = .05 + life * .95;
-        pos[i*3]   = ox + Math.cos(sd.ang) * sd.rad * spread
-                     + sd.drift * life;
-        pos[i*3+1] = oy + life * 2.9 * sd.rise;   // upward
-        pos[i*3+2] = Math.sin(sd.ang) * sd.rad * spread * .7;
-        alpha[i] = cur.mistVis * .21
-          * Math.sin(Math.PI * Math.min(life * 1.12, 1))
-          * (1 - life * .5) * (life > 0 && life < 1 ? 1 : 0);
-        psize[i] = (10 + life * 46) * sd.sz;
+          (cur.mist * 1.18 - sd.birth) / L.dur));
+        const spread = .03 + life * L.spread;
+        pos[i*3]   = nozzle.x + Math.cos(sd.ang) * sd.rad * spread
+                     + sd.drift * life * life;
+        pos[i*3+1] = nozzle.y + life * sd.rise;   // upward
+        pos[i*3+2] = nozzle.z + Math.sin(sd.ang) * sd.rad * spread * .7;
+        alpha[i] = cur.mistVis * L.alpha
+          * Math.min(1, life * 5)              // dense right at the nozzle
+          * (1 - life * .55) * (life > 0 && life < 1 ? 1 : 0);
+        psize[i] = (L.size[0] + life * (L.size[1] - L.size[0])) * sd.sz;
       }
       geo.attributes.position.needsUpdate = true;
       geo.attributes.aAlpha.needsUpdate = true;
