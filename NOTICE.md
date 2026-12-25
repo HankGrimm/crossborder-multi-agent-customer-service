@@ -51,6 +51,9 @@ https://github.com/fastapi/full-stack-fastapi-template
 - Three.js（MIT，Copyright © 2010-2023 three.js authors）— 自托管于
   app/static/vendor/（three.module.js / GLTFLoader / MeshoptDecoder /
   BufferGeometryUtils），许可证见 app/static/vendor/LICENSE-three.txt
+- Fredoka 字体（SIL OFL 1.1，Copyright 2016 The Fredoka Project
+  Authors）— 自托管于 app/static/vendor/fonts/fredoka.woff2，
+  许可证见同目录 OFL.txt
 - YouTube 设计参考视频 https://www.youtube.com/watch?v=ipvuIOaN5wA
 
 ## 原创部分

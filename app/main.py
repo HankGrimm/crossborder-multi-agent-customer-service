@@ -167,7 +167,11 @@ def create_app(db_path: str | None = None) -> FastAPI:
         target = (base / path).resolve()
         if base not in target.parents or not target.is_file():
             raise StoreError("variant_not_found", path)
-        return FileResponse(target, media_type="text/javascript", headers={
+        media = {".js": "text/javascript", ".woff2": "font/woff2",
+                 ".txt": "text/plain; charset=utf-8",
+                 ".css": "text/css"}.get(target.suffix.lower(),
+                                          "application/octet-stream")
+        return FileResponse(target, media_type=media, headers={
             "Cache-Control": "public, max-age=604800, immutable"})
 
     @app.get("/health")

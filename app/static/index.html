@@ -12,9 +12,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUBAY'S · PET ODOR RESET 宠物除臭护理 | 跨境电商多智能体客服</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <meta name="description" content="KUBAY'S Air Science Laboratory — PET ODOR RESET concentrate DTC store with an embedded LangGraph multi-agent customer service assistant.">
 <style>
 :root{
@@ -388,9 +385,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 /* ===== MANA-style replica layer (layout/color/type/motion techniques,
    original KUBAY'S identity & artwork) ===== */
 :root{
-  --navy:#1b2340; --navy2:#232c52; --cream:#fff6e9; --ink:#17130e;
-  --pink:#f7a8b8; --lemon:#f9e27d; --sky:#9fd8ef; --lav:#c9b8f2;
-  --peach:#ffc59e; --sage:#a8c69f; --butter:#f7d774; --orange:#f59e5b;
+  --navy:#2b3d73; --navy2:#35498a; --cream:#fef7e6; --ink:#0e0e0e;
+  --pink:#f6b1cf; --lemon:#ffd372; --sky:#88c1f8; --lav:#c9b8f2;
+  --peach:#ffc59e; --sage:#acd084; --butter:#ffd372; --orange:#f15b40;
   --display:"Fredoka","Baloo 2","PingFang SC","Microsoft YaHei",sans-serif;
   --font:"Nunito Sans","Figtree",-apple-system,"Segoe UI","PingFang SC",
     "Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -499,19 +496,6 @@ body[data-route="home"] #travelBottle{opacity:1}
   font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--navy);
   animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-/* journey / spray lines */
-.journey{position:relative;height:300vh;background:linear-gradient(180deg,var(--cream),#fdeed3 55%,var(--cream))}
-.journey-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
-.journey-line{position:absolute;top:50%;width:min(430px,42vw);opacity:.14;
-  transform:translateY(-50%);transition:opacity .3s}
-.journey-line.left{left:6vw}.journey-line.right{right:6vw;text-align:right}
-.journey-line .eyebrow{color:#c2410c}
-.journey-line h2{font-family:var(--display);text-transform:uppercase;
-  font-size:clamp(38px,5.6vw,76px);line-height:.98;margin:10px 0;color:var(--navy)}
-.journey-line p{font-size:16.5px;color:#4a4234;max-width:400px}
-.journey-line.right p{margin-left:auto}
-.journey-line .big-num{font-family:var(--display);font-size:clamp(60px,9vw,130px);
-  color:transparent;-webkit-text-stroke:2.5px var(--navy);line-height:1}
 /* benefits navy */
 .benefits{background:var(--navy);color:var(--cream);padding:110px 5vw 300px;
   position:relative;overflow:hidden;border-radius:0}
@@ -719,9 +703,6 @@ footer{background:var(--navy);color:var(--cream);margin-top:0;overflow:hidden}
   .hero-arrow{width:46px;height:46px}
   .hero-arrow.prev{left:12px}.hero-arrow.next{right:12px}
   #travelBottle{width:min(210px,52vw)}
-  .journey{height:260vh}
-  .journey-line{width:72vw}
-  .journey-line.left{left:5vw}.journey-line.right{right:5vw}
   .ben-grid{grid-template-columns:1fr}
   .benefits{padding-bottom:240px}
   .flavor-tile{flex-basis:86%;min-height:500px}
@@ -731,17 +712,121 @@ footer{background:var(--navy);color:var(--cream);margin-top:0;overflow:hidden}
   .reco-track,.hero-scroll-hint,.spin-badge{animation:none}
   /* bottle stays visible even with reduced motion (static-ish) */
   .ben-card{opacity:1;transform:none}
-  .journey{height:auto}.journey-sticky{position:static;height:auto;padding:70px 0}
-  .journey-line{position:static;opacity:1;transform:none;margin:40px 6vw;width:auto}
 }
 
 
-#bottleCanvas{position:fixed;inset:0;z-index:61;pointer-events:none;
+#bottleCanvas{position:fixed;inset:0;width:100vw;height:100dvh;z-index:61;pointer-events:none;
   opacity:0;transition:opacity .6s}
 #bottleCanvas.on{opacity:1}
 body:not([data-route="home"]) #bottleCanvas{opacity:0!important}
 
 .detail-art .spin-badge{width:112px;height:112px}
+
+/* ===== v3: MANA proportion pass — product is the hero, minimal chrome ===== */
+@font-face{font-family:"Fredoka";src:url("/vendor/fonts/fredoka.woff2") format("woff2");
+  font-weight:500 700;font-style:normal;font-display:swap}
+:root{--font:"Nunito Sans",-apple-system,"Segoe UI","PingFang SC",
+  "Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.announce{height:28px;line-height:28px;padding:0 16px;font-size:11px}
+.logo-fixed{left:22px;top:42px;font-size:22px}
+header.nav{top:37px;right:18px}
+header.nav .wrap{padding:0 6px 0 16px;box-shadow:4px 4px 0 var(--ink)}
+.nav-in{height:42px;gap:14px}
+.nav-links{gap:16px;font-size:13px;letter-spacing:.08em}
+.nav-right{gap:6px}
+.select-mini{font-size:11px;padding:4px 7px}
+.icon-btn{width:32px;height:32px;font-size:16px}
+.searchbar{top:52px}
+#megaMenu{top:88px}
+#travelBottle{width:min(400px,56vw)}
+.mana-hero{min-height:calc(100svh - 28px);padding:70px 20px 30px}
+.mana-hero .landscape-wrap{position:absolute;inset:0}
+.mana-hero .landscape{width:100%;height:100%}
+.mana-hero .hero-word{top:14%;z-index:1;font-size:clamp(96px,19vw,300px);line-height:.85;
+  letter-spacing:-.035em;color:rgba(255,246,233,.30)}
+.hero-pill{padding:.5em 1.35em;font-size:clamp(20px,1.72vw,30px);gap:10px;border:none;box-shadow:0 10px 28px rgba(14,14,14,.22)}
+.hero-arrow{width:clamp(55px,4.96vw,95px);height:clamp(55px,4.96vw,95px);font-size:26px;top:46%;background:#fff;border:none;box-shadow:0 10px 28px rgba(14,14,14,.18)}
+.hero-arrow.prev{left:2.7vw}.hero-arrow.next{right:2.7vw}
+.hero-dots{margin-top:15px}
+.hero-dots button{width:11px;height:11px}
+.benefits{padding:82px 2.7vw 372px}
+.benefits h2{font-size:clamp(44px,5.62vw,96px);letter-spacing:-.02em;line-height:1}
+.benefits .sub{margin-top:14px}
+.ben-grid{margin-top:48px}
+.ben-card{min-height:236px;padding:32px 26px;border-radius:30px}
+.ben-card b{font-size:24px;letter-spacing:-.01em}
+.photo-band figure{height:52vh}
+.flavors{padding:78px 0 68px}
+.giant-title{font-size:clamp(76px,16.2vw,260px);letter-spacing:-.04em;line-height:.85}
+.tile-viewport{margin-top:44px}
+.flavor-tile{min-height:600px;border-radius:25px;padding:36px 22px 34px;border:none}
+.flavor-tile img{width:min(272px,78%);height:348px;border-radius:26px}
+.flavor-tile .tile-name{font-size:clamp(36px,3.96vw,64px);letter-spacing:-.025em;line-height:.9;margin-top:22px}
+.kinetic{padding:66px 0 56px}
+.reco{padding:60px 0 68px}
+.social{padding:96px 5vw 80px}
+.faq{padding:76px 5vw}
+@media(max-width:760px){
+  .logo-fixed{font-size:20px;left:16px;top:40px}
+  header.nav{right:10px;top:36px}
+  .mana-hero{padding:64px 14px 26px}
+  .mana-hero .hero-word{top:13%;font-size:24vw}
+  .hero-arrow{width:44px;height:44px}
+  #travelBottle{width:min(300px,72vw)}
+  .benefits{padding:64px 5vw 330px}
+  .flavor-tile{min-height:540px}
+}
+/* v3 mobile: 767px main breakpoint (MANA-measured), own implementation */
+.burger{display:none}
+@media(max-width:767px){
+  .announce{font-size:10px;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+  .logo-fixed{font-size:20px;left:16px;top:42px}
+  header.nav{right:10px;top:36px}
+  header.nav .wrap{padding:0 4px 0 10px}
+  .nav-in{height:48px;gap:4px}
+  .nav-links{display:none}
+  .burger{display:grid}
+  .icon-btn{width:44px;height:44px;font-size:18px}
+  .select-mini{display:none;min-height:44px}
+  #curSel{display:none}
+  header.nav .icon-btn[title="Search"],#accountBtn{display:none}
+  #megaMenu{top:92px;padding:18px 16px 22px;max-height:calc(100svh - 92px);overflow:auto}
+  .mega-grid{grid-template-columns:repeat(2,1fr)}
+  .mega-tile img{height:96px}
+  .mega-cta{grid-column:1/-1;text-align:center;padding:16px}
+  .mana-hero{min-height:calc(100svh - 28px);padding:64px 14px 24px}
+  .mana-hero .hero-word{top:12%;font-size:23vw}
+  .hero-arrow{width:55px;height:55px;font-size:22px}
+  .hero-arrow.prev{left:10px}.hero-arrow.next{right:10px}
+  .hero-pill{min-height:54px;font-size:18px;padding:.55em 1.25em;max-width:92vw}
+  .hero-dots button{width:12px;height:12px}
+  #travelBottle{width:min(290px,70vw)}
+  .benefits{padding:60px 20px 320px}
+  .benefits h2{font-size:11.5vw}
+  .ben-grid{grid-template-columns:1fr;gap:14px;margin-top:36px}
+  .ben-card{min-height:0;padding:26px 22px}
+  .photo-band figure{height:40vh;min-height:280px}
+  .flavors{padding:56px 0 52px}
+  .giant-title{font-size:21.1vw}
+  .tile-viewport{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-top:30px}
+  .tile-track{padding:8px 20px 20px;transform:none!important}
+  .flavor-tile{flex:0 0 82%;min-height:520px;scroll-snap-align:center}
+  .flavor-tile img{height:300px}
+  .tile-nav button{width:52px;height:52px}
+  .kinetic{padding:48px 0 40px}
+  .reco h2,.social h2,.faq h2{font-size:11vw}
+  .subscribe .sub-left{padding:56px 20px}
+  .social{padding:76px 20px 60px}
+  .social-photos{grid-template-columns:repeat(2,1fr);gap:12px}
+  .social-photos img{height:180px}
+  .faq{padding:56px 16px}
+  .ai-fab{right:12px;bottom:12px;padding:12px 16px;min-height:48px}
+  .btn,.chip{min-height:44px}
+}
+@media(pointer:coarse){
+  .hero-dots button{width:14px;height:14px}
+  .quick-add{width:52px;height:52px}
+}
 </style>
 <script type="importmap">
 {"imports":{
@@ -766,6 +851,7 @@ body:not([data-route="home"]) #bottleCanvas{opacity:0!important}
       <select class="select-mini" id="curSel" onchange="setCurrency(this.value)">
         <option>USD</option><option>CNY</option><option>EUR</option>
       </select>
+      <button class="icon-btn burger" onclick="toggleBurger()" aria-label="Menu">☰</button>
       <button class="icon-btn" onclick="toggleSearch()" title="Search">⌕</button>
       <button class="icon-btn" id="accountBtn" onclick="goAccount()" title="Account">◎</button>
       <button class="icon-btn" onclick="openCart()" title="Cart">🛍
@@ -840,6 +926,7 @@ function setLang(v) { S.lang = v; localStorage.setItem("nova_lang", v);
   renderChrome(); route(); renderAIChrome(); }
 function setCurrency(v) { S.currency = v; localStorage.setItem("nova_currency", v);
   renderChrome(); route(); }
+function toggleBurger() { document.getElementById("megaMenu")?.classList.toggle("open"); }
 function toggleSearch() {
   const bar = document.getElementById("searchbar");
   bar.classList.toggle("open");
@@ -932,15 +1019,13 @@ function sprayBottleSVG(cls) {
 }
 /* ===== traveling bottle: pinned narrative thread, hero -> benefits ===== */
 const TB_KEYS = [
-  // p, x(vw center), y(vh center), scale, rotate
-  [0.00, 50, 50, 1.00, 0],
-  [0.14, 63, 54, 0.94, -9],
-  [0.30, 34, 52, 0.88, 11],
-  [0.46, 58, 50, 0.82, -13],
-  [0.62, 36, 54, 0.76, 9],
-  [0.78, 62, 56, 0.68, -7],
-  [0.92, 50, 66, 0.60, 0],
-  [1.00, 50, 74, 0.56, 0],
+  // p, x(vw center), y(vh center), scale, rotate — centered, narrow swing
+  [0.00, 50, 44, 1.00, 0],
+  [0.20, 59, 48, 0.95, -8],
+  [0.42, 41, 50, 0.88, 10],
+  [0.64, 57, 54, 0.78, -10],
+  [0.86, 50, 62, 0.68, 0],
+  [1.00, 50, 68, 0.62, 0],
 ];
 function tbLerp(p) {
   for (let i = 1; i < TB_KEYS.length; i++) {
@@ -963,12 +1048,12 @@ function initTravelBottle() {
   const update = () => {
     if (document.body.dataset.route !== "home") return;
     const ben = document.getElementById("benefits");
-    const journey = document.getElementById("journey");
-    if (!ben || !journey) return;
+    if (!ben) return;
     const vh = innerHeight;
     const endY = ben.offsetTop + ben.offsetHeight - vh * 0.55;
     const p = Math.min(1, Math.max(0, scrollY / Math.max(endY, 1)));
-    const [x, y, sc, rot] = tbLerp(p);
+    let [x, y, sc, rot] = tbLerp(p);
+    if (innerWidth <= 767) { x = 50 + (x - 50) * .32; sc *= .87; }
     const w = el.offsetWidth, h = el.offsetHeight;
     el.style.transform =
       `translate(${(x/100*innerWidth - w/2).toFixed(1)}px,` +
@@ -978,7 +1063,7 @@ function initTravelBottle() {
       const t = (p - a) / (b - a);
       return t <= 0 || t >= 1 ? 0 : Math.sin(t * Math.PI);
     };
-    const press = Math.max(squeeze(.30, .50), squeeze(.58, .76));
+    const press = Math.max(squeeze(.16, .40), squeeze(.48, .72));
     if (head) head.style.transform =
       `rotate(${(press * 7).toFixed(2)}deg) translateY(${(press * 7).toFixed(1)}px)`;
     if (head) head.style.transformOrigin = "180px 120px";
@@ -1002,13 +1087,6 @@ function initTravelBottle() {
       fade = fr.top < vh * .5 ? Math.max(0, (fr.top - vh * .08) / (vh * .42)) : 1; }
     window.__tbState = {p, x, y, scale: sc, rot, press, fade,
       route: document.body.dataset.route};
-    // journey text lines highlight
-    document.querySelectorAll(".journey-line").forEach((ln, i, all) => {
-      const jp = Math.min(1, Math.max(0,
-        (scrollY + vh * .5 - journey.offsetTop) / journey.offsetHeight));
-      const on = jp >= i / all.length && jp < (i + 1.15) / all.length;
-      ln.style.opacity = on ? 1 : 0;
-    });
   };
   if (!tbBound) { addEventListener("scroll", update, {passive: true});
     addEventListener("resize", update); tbBound = true; }
@@ -1158,45 +1236,82 @@ async function refreshCart() {
 }
 /* ============ home (MANA-style scrollytelling replica) ============ */
 const HERO_WORLDS = [
-  {bg:"#f7a8b8", hill:"#e87f97", hill2:"#d95f7e", sun:"#fff3c9",
+  {bg:"#f6b1cf", sky:"#ffd9e4", hill:"#ef7d9b", hill2:"#e05c82", sun:"#fff3c9",
+   leaf:"#2e7d4f", accent:"#fff6e9",
    en:"PET ODOR RESET KIT", zh:"除臭套装", sku:"KUB-001", label:"128x · 512x",
    word:"RESET"},
-  {bg:"#a8c69f", hill:"#7fae74", hill2:"#5d8f55", sun:"#fff6d8",
+  {bg:"#acd084", sky:"#dff0d2", hill:"#6fa75f", hill2:"#4f8a44", sun:"#fff6d8",
+   leaf:"#1d5c33", accent:"#fff6e9",
    en:"DAILY REFILL 512x", zh:"日常补充装", sku:"KUB-002", label:"512x DAILY",
    word:"REFILL"},
-  {bg:"#f9e27d", hill:"#eccd4e", hill2:"#d9b62e", sun:"#fffbe8",
+  {bg:"#ffd372", sky:"#fff3b8", hill:"#eec93a", hill2:"#d9ae1e", sun:"#fffbe8",
+   leaf:"#3e7d2e", accent:"#ffffff",
    en:"LITTER BOX HERO", zh:"猫砂盆救星", sku:"KUB-003", label:"128x STRONG",
    word:"FRESH"},
-  {bg:"#9fd8ef", hill:"#6fb9d8", hill2:"#4d9ec4", sun:"#ffffff",
+  {bg:"#88c1f8", sky:"#d6f0fb", hill:"#55aed6", hill2:"#3790bd", sun:"#ffffff",
+   leaf:"#1f6f5c", accent:"#ffffff",
    en:"CARPET & FABRIC", zh:"地毯织物", sku:"KUB-004", label:"COLOR-SAFE",
    word:"SOFT"},
-  {bg:"#c9b8f2", hill:"#a98fe0", hill2:"#8a6fd0", sun:"#fdf3ff",
+  {bg:"#b79ced", sky:"#e9defc", hill:"#9a7ade", hill2:"#7d5cc9", sun:"#fdf3ff",
+   leaf:"#2e6b4f", accent:"#ffffff",
    en:"FINE-MIST BOTTLE", zh:"细雾喷雾瓶", sku:"KUB-005", label:"FINE MIST",
    word:"MIST"},
 ];
 function landscapeSVG(w) {
+  const paw = (x, y, r, o) => `<g fill="${w.accent}" opacity="${o}">
+    <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.82}"/>
+    <circle cx="${x-r*1.05}" cy="${y-r*.72}" r="${r*.42}"/>
+    <circle cx="${x-r*.36}" cy="${y-r*1.08}" r="${r*.46}"/>
+    <circle cx="${x+r*.36}" cy="${y-r*1.08}" r="${r*.46}"/>
+    <circle cx="${x+r*1.05}" cy="${y-r*.72}" r="${r*.42}"/></g>`;
+  const drop = (x, y, r, o) => `<path d="M${x} ${y-r*1.5} q ${r*.95} ${r*1.25} ${r*.95} ${r*1.9}
+    a ${r*.95} ${r*.95} 0 1 1 ${-r*1.9} 0 q 0 ${-r*.65} ${r*.95} ${-r*1.9}z"
+    fill="${w.accent}" opacity="${o}"/>`;
+  const leaf = (x, y, len, ang, fill, o) => `<path transform="translate(${x} ${y}) rotate(${ang})"
+    d="M0 0 Q ${len*.34} ${-len*.42} 0 ${-len} Q ${-len*.34} ${-len*.42} 0 0Z"
+    fill="${fill}" opacity="${o}"/>
+    <path transform="translate(${x} ${y}) rotate(${ang})" d="M0 -6 V ${-len+14}"
+    stroke="rgba(255,246,233,.5)" stroke-width="5" stroke-linecap="round"/>`;
   return `<svg class="landscape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="1440" height="900" fill="${w.bg}"/>
-    <circle cx="1180" cy="180" r="120" fill="${w.sun}"/>
-    <g fill="rgba(255,246,233,.92)">
-      <ellipse cx="240" cy="170" rx="130" ry="42"/><ellipse cx="330" cy="146" rx="90" ry="36"/>
-      <ellipse cx="980" cy="110" rx="110" ry="36"/><ellipse cx="1060" cy="90" rx="74" ry="30"/>
-      <ellipse cx="620" cy="220" rx="86" ry="28"/>
+    <defs>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${w.sky}"/><stop offset=".55" stop-color="${w.bg}"/>
+        <stop offset="1" stop-color="${w.hill}"/>
+      </linearGradient>
+      <radialGradient id="sunG"><stop offset="0" stop-color="${w.sun}"/>
+        <stop offset=".55" stop-color="${w.sun}" stop-opacity=".85"/>
+        <stop offset="1" stop-color="${w.sun}" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#skyG)"/>
+    <circle cx="1168" cy="196" r="252" fill="url(#sunG)"/>
+    <circle cx="1168" cy="196" r="104" fill="${w.sun}"/>
+    <g fill="rgba(255,255,255,.95)">
+      <ellipse cx="238" cy="168" rx="142" ry="44"/><ellipse cx="332" cy="140" rx="96" ry="38"/>
+      <ellipse cx="150" cy="146" rx="80" ry="32"/>
+      <ellipse cx="700" cy="104" rx="104" ry="34"/><ellipse cx="778" cy="84" rx="70" ry="28"/>
+      <ellipse cx="452" cy="252" rx="84" ry="26"/><ellipse cx="512" cy="236" rx="56" ry="22"/>
+      <ellipse cx="1036" cy="330" rx="76" ry="24"/>
     </g>
-    <g fill="rgba(20,83,45,.55)">
-      <path d="M120 640 q-70-120 10-210 q60 90 20 210z"/>
-      <path d="M190 660 q-16-140 84-196 q34 110-30 196z"/>
-      <path d="M1300 650 q70-130-6-216 q-64 92-26 216z"/>
-      <path d="M1226 668 q18-146-82-198 q-36 112 28 198z"/>
-    </g>
-    <circle cx="150" cy="470" r="58" fill="rgba(255,246,233,.5)"/>
-    <circle cx="1310" cy="430" r="76" fill="rgba(255,246,233,.45)"/>
-    <path d="M0 690 Q 300 580 640 672 T 1440 660 V900 H0 Z" fill="${w.hill}"/>
-    <path d="M0 790 Q 380 692 760 776 T 1440 768 V900 H0 Z" fill="${w.hill2}"/>
-    <g fill="rgba(255,246,233,.85)">
-      ${Array.from({length:26},(_,i)=>`<circle cx="${(i*173)%1440}" cy="${716+(i*53)%150}"
+    <path d="M0 560 L210 392 L392 520 L560 402 L760 548 L940 420 L1130 540 L1290 440 L1440 536 V900 H0Z"
+      fill="${w.hill}" opacity=".45"/>
+    <path d="M0 646 L260 500 L500 622 L760 506 L1020 630 L1240 528 L1440 620 V900 H0Z"
+      fill="${w.hill}" opacity=".7"/>
+    ${paw(196, 408, 30, .5)}${paw(1246, 470, 36, .45)}${paw(1086, 262, 20, .4)}
+    ${drop(330, 420, 17, .55)}${drop(1120, 560, 14, .5)}${drop(238, 560, 12, .45)}
+    <path d="M0 716 Q 320 612 680 700 T 1440 688 V900 H0 Z" fill="${w.hill}"/>
+    <path d="M0 812 Q 400 716 800 798 T 1440 790 V900 H0 Z" fill="${w.hill2}"/>
+    <g fill="rgba(255,246,233,.9)">
+      ${Array.from({length:34},(_,i)=>`<circle cx="${(i*149)%1440}" cy="${736+(i*47)%140}"
         r="${4+(i%3)*2}"/>`).join("")}
     </g>
+    <g stroke="${w.leaf}" stroke-width="6" stroke-linecap="round" opacity=".65">
+      ${Array.from({length:22},(_,i)=>{const x=(i*211)%1440,y=838+(i*29)%52;
+        return `<path d="M${x} ${y} q 4 -26 14 -38 M${x+16} ${y} q -2 -24 -12 -34"/>`;}).join("")}
+    </g>
+    ${leaf(28, 906, 430, -24, w.leaf, .92)}${leaf(96, 916, 360, -8, w.leaf, .8)}
+    ${leaf(-6, 880, 300, -44, w.leaf, .7)}
+    ${leaf(1416, 906, 440, 24, w.leaf, .92)}${leaf(1348, 916, 366, 8, w.leaf, .8)}
+    ${leaf(1450, 880, 306, 44, w.leaf, .7)}
   </svg>`;
 }
 let heroIdx = 0, tileIdx = 0;
@@ -1238,14 +1353,18 @@ async function viewHome(app) {
     ["KUB-006","ingredients.jpg","#ffc59e","MEASURING CAP","量杯盖"],
   ];
   const benCards = [
-    ["🧬","#f7a8b8",L("生物酶分解","Bio-enzyme breakdown"),
-     L("生物酶复合物分子级分解异味，治源头不掩盖。","Bio-enzyme blend breaks odor down at the molecular level.")],
-    ["🌿","#f9e27d",L("低香不刺激","Low scent"),
-     L("无人工香精、无刺激化学品，干净不是香。","No artificial fragrance or harsh chemicals.")],
-    ["🐾","#9fd8ef",L("宠物儿童安全","Pet & kid safe"),
-     L("猫砂盆、宠物窝、地板，放心喷。","Litter boxes, pet beds and floors — spray with confidence.")],
-    ["🛋️","#c9b8f2",L("无漂白不褪色","Color-safe"),
-     L("无氧化剂无漂白，地毯沙发织物可用。","No oxidizers or bleach; safe on carpets and upholstery.")],
+    ["🧬","#f7a8b8",L("128x 强效","128x strong"),
+     L("4ml 原液 + 水至 500ml。猫砂盆、狗尿味等重异味，生物酶分子级分解，治源头不掩盖。",
+       "4ml + water to 500ml. For litter boxes and urine odor — bio-enzymes break odor down molecularly, never mask it.")],
+    ["🌿","#f9e27d",L("512x 日常","512x daily"),
+     L("2ml 原液 + 水至 1000ml。日常维护一瓶约用三个月，量杯盖 2/3/4ml 一次量准，稀释液 24 小时内用完。",
+       "2ml + water to 1000ml. About three months a bottle; 2/3/4ml cap marks, use the mix within 24 hours.")],
+    ["💨","#9fd8ef",L("细雾均匀覆盖","Fine-mist coverage"),
+     L("连续细雾非高压水柱，不滴漏。慢慢按满、交叠喷洒，地毯、宠物窝、地板均匀饱和。",
+       "Continuous fine mist, not a harsh jet. Press fully and slowly, overlap passes for even saturation.")],
+    ["🐾","#c9b8f2",L("治源头 · 安全","Treat the source"),
+     L("低香无人工香精，宠物儿童家居安全；无氧化剂无漂白，地毯沙发织物不褪色。",
+       "Low scent, no artificial fragrance; safe for pets, kids and home. No oxidizers or bleach — color-safe.")],
   ];
   app.innerHTML = `
   <section class="mana-hero" id="manaHero" style="background:${HERO_WORLDS[0].bg}">
@@ -1257,39 +1376,8 @@ async function viewHome(app) {
     <div class="hero-dots">${HERO_WORLDS.map((_,i) =>
       `<button class="${i===0?"on":""}" onclick="setHero(${i})" aria-label="world ${i+1}"></button>`).join("")}
     </div>
-    <div class="hero-scroll-hint">${L("往下滚动 · 跟着瓶子走","Scroll · follow the bottle")} ↓</div>
   </section>
 
-  <section class="journey" id="journey"><div class="journey-sticky">
-    <div class="journey-line left">
-      <div class="big-num">128x</div>
-      <div class="eyebrow">${L("强效除臭","Strong odor")}</div>
-      <h2>${L("4ml + 水<br>至 500ml","4ml + water<br>to 500ml")}</h2>
-      <p>${L("瓶子正在往下旅行——扳机按下，细雾喷向异味源头。猫砂盆与狗尿味用强效稀释。",
-             "The bottle travels down with you — trigger presses, fine mist hits the odor source. Strong dilution for litter boxes and urine odor.")}</p>
-    </div>
-    <div class="journey-line right">
-      <div class="big-num">512x</div>
-      <div class="eyebrow">${L("日常维护","Daily use")}</div>
-      <h2>${L("2ml + 水<br>至 1000ml","2ml + water<br>to 1000ml")}</h2>
-      <p>${L("再喷一次。日常稀释一瓶约用三个月，量杯盖 2/3/4ml 一次量准，稀释液 24 小时内用完。",
-             "One more squeeze. Daily dilution lasts about three months a bottle; 2/3/4ml cap marks, use the mix within 24 hours.")}</p>
-    </div>
-    <div class="journey-line left">
-      <div class="eyebrow">${L("细雾","Fine mist")}</div>
-      <h2>${L("均匀覆盖<br>不滴漏","Even coverage<br>no drips")}</h2>
-      <p>${L("连续细雾非高压水柱，地毯、宠物窝、地板均匀覆盖。慢慢按满，交叠喷洒效果最佳。",
-             "Continuous fine mist, not a harsh jet. Press fully and slowly, overlap passes for even saturation.")}</p>
-    </div>
-    <div class="journey-line right">
-      <div class="eyebrow">${L("治源头","Treat the source")}</div>
-      <h2>${L("分解异味<br>不掩盖","Breaks down<br>never masks")}</h2>
-      <p>${L("生物酶分子级分解，低香，宠物儿童家居安全。瓶子即将落入功效区——继续往下。",
-             "Bio-enzymes break odor down molecularly. Low scent, safe for pets, kids and home. The bottle lands in the benefits zone next.")}</p>
-      <p style="margin-top:20px"><a class="sub-cta" href="#/product/KUB-001">
-        ${L("选购套装","Shop the kit")} →</a></p>
-    </div>
-  </div></section>
 
   <section class="benefits" id="benefits">
     <h2>${L("空气科学<br>不是香精掩盖","Air science,<br>not fragrance masking")}</h2>
@@ -2382,7 +2470,7 @@ init();
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const norm = 3.55 / Math.max(size.y, .001);
+    const norm = 4.35 / Math.max(size.y, .001); // ~63vh tall, fully in frame
     model.scale.setScalar(norm);
     model.position.set(-center.x * norm, -center.y * norm, -center.z * norm);
     model.traverse(o => {
@@ -2407,7 +2495,7 @@ init();
     mist.position.set(-size.x * norm * .42, size.y * norm * .40, 0);
     group.add(mist);
     const resize = () => {
-      renderer.setSize(innerWidth, innerHeight, false);
+      renderer.setSize(innerWidth, innerHeight);
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
     };
@@ -2415,7 +2503,7 @@ init();
     canvas.classList.add("on");
     if (svgWrap) svgWrap.style.display = "none";
     window.__bottle3DReady = true;
-    const cur = {x: 50, y: 50, scale: 1, rot: 0, press: 0, p: 0};
+    const cur = {x: 50, y: 44, scale: 1, rot: 0, press: 0, p: 0};
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const st = window.__tbState;
